@@ -1,0 +1,2790 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ことば帖｜個人日文學習與閱讀工作台</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --ink: #1E293B;
+      --ink-muted: #64748B;
+      --accent-vermilion: #C2410C;
+      --accent-teal: #0F766E;
+      --border-washi: #E7E2D8;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .jp-text {
+      font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      line-height: 2.15;
+    }
+    ruby rt {
+      font-size: 0.62em;
+      color: #64748B;
+      font-weight: 400;
+      user-select: none;
+    }
+    .hide-furigana ruby rt {
+      display: none;
+    }
+    .word-token {
+      display: inline;
+      padding: 2px 1px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .word-token:hover {
+      background-color: #FEF3C7;
+      color: #92400E;
+    }
+    .word-token.is-saved {
+      border-bottom: 2px dotted #0F766E;
+    }
+    .word-token.is-selected {
+      background-color: #FFEDD5;
+      color: #9A3412;
+    }
+    .grammar-highlight {
+      background-color: #CCFBF1;
+      color: #115E59;
+      padding: 1px 4px;
+      border-radius: 4px;
+      border-bottom: 2px solid #14B8A6;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .hide-grammar-hl .grammar-highlight {
+      background-color: transparent;
+      color: inherit;
+      padding: 0;
+      border-bottom: none;
+      font-weight: inherit;
+    }
+    .card-shadow {
+      box-shadow: 0 1px 3px rgba(30, 41, 59, 0.04), 0 4px 12px rgba(30, 41, 59, 0.03);
+    }
+    /* Custom scrollbar for clean reading */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-[#E7E2D8]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-[#C2410C] text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          言
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg tracking-tight text-slate-900 leading-none">ことば帖</h1>
+          <p class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">個人日文閱讀・單字・文法工作台</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto" aria-label="主導覽">
+        <button type="button" data-tab="reader" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>文章閱讀</span>
+        </button>
+        <button type="button" data-tab="vocab" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span>單字複習</span>
+          <span id="nav-due-badge" class="ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-orange-100 text-orange-800">0</span>
+        </button>
+        <button type="button" data-tab="grammar" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
+          <i data-lucide="bookmark" class="w-4 h-4"></i>
+          <span>文法筆記</span>
+        </button>
+        <button type="button" data-tab="culture" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
+          <i data-lucide="tv" class="w-4 h-4"></i>
+          <span>文化與流行</span>
+        </button>
+        <button type="button" data-tab="stats" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
+          <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">進度與備份</span>
+          <span class="sm:hidden">備份</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ==================== TAB 1: READER ==================== -->
+    <section id="tab-reader" class="tab-panel space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">新聞與文章閱讀器</h2>
+          <p class="text-sm text-slate-500">點選文章中的任何單字即可查閱並一鍵加入複習庫</p>
+        </div>
+        <button type="button" id="btn-open-add-article" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white text-sm font-medium transition-colors shadow-sm shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>收錄新文章</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Article List Sidebar -->
+        <aside class="lg:col-span-4 space-y-3">
+          <div class="bg-white rounded-xl border border-[#E7E2D8] p-3 card-shadow">
+            <div class="flex items-center justify-between mb-2.5 px-1">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">已收錄文章 (<span id="article-count">0</span>)</span>
+              <select id="article-level-filter" class="text-xs border border-[#E7E2D8] rounded-md px-2 py-1 bg-[#FAF8F5] text-slate-700 focus:outline-none">
+                <option value="ALL">全部程度</option>
+                <option value="N5">N5</option>
+                <option value="N4">N4</option>
+                <option value="N3">N3</option>
+                <option value="N2">N2</option>
+              </select>
+            </div>
+            <div id="article-list" class="space-y-2 max-h-[340px] lg:max-h-[560px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Selected Word Quick Card (Desktop & Mobile) -->
+          <div id="word-inspector" class="bg-white rounded-xl border border-[#E7E2D8] p-4 card-shadow">
+            <div id="word-inspector-empty" class="text-center py-6 text-slate-400">
+              <i data-lucide="mouse-pointer-click" class="w-8 h-8 mx-auto mb-2 opacity-60"></i>
+              <p class="text-sm font-medium text-slate-600">點選右側文章中的單字</p>
+              <p class="text-xs mt-1">可即時查看讀音、中文解釋，並連同原句存進單字庫</p>
+            </div>
+            <div id="word-inspector-content" class="hidden space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span id="insp-pos" class="inline-block text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 mb-1">名詞</span>
+                  <h3 id="insp-word" class="text-2xl font-bold text-slate-900 jp-text leading-tight"></h3>
+                  <p id="insp-reading" class="text-sm text-[#0F766E] font-medium mt-0.5"></p>
+                </div>
+                <button type="button" id="btn-insp-speak" class="p-2 rounded-lg border border-[#E7E2D8] hover:bg-slate-50 text-slate-700" title="朗讀單字">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="pt-2 border-t border-slate-100">
+                <label class="block text-xs font-medium text-slate-500 mb-1">中文意思（可自訂修改）</label>
+                <input id="insp-meaning" type="text" class="w-full text-sm px-3 py-1.5 rounded-lg border border-[#E7E2D8] focus:outline-none focus:border-[#0F766E]" placeholder="輸入中文解釋..." />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">擷取原句</label>
+                <p id="insp-sentence" class="text-xs text-slate-600 bg-[#FAF8F5] p-2.5 rounded-lg border border-[#E7E2D8] jp-text leading-relaxed"></p>
+              </div>
+              <button type="button" id="btn-insp-save" class="w-full py-2 px-3 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-medium flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+                <span>加入單字複習庫</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Active Article View -->
+        <article class="lg:col-span-8 bg-white rounded-xl border border-[#E7E2D8] p-5 sm:p-7 card-shadow">
+          <div id="article-reader-header" class="border-b border-[#E7E2D8] pb-4 mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span id="reader-level-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">N3</span>
+                <span id="reader-source" class="text-xs text-slate-500"></span>
+                <span id="reader-date" class="text-xs text-slate-400"></span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-mark-read" class="px-2.5 py-1 rounded-md text-xs font-medium border border-[#E7E2D8] hover:bg-slate-50 text-slate-700 flex items-center gap-1">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                  <span>標記已讀</span>
+                </button>
+                <button type="button" id="btn-delete-article" class="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors" title="刪除文章">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+            <h2 id="reader-title" class="text-xl sm:text-2xl font-bold text-slate-900 jp-text leading-snug"></h2>
+
+            <!-- Reader Controls Bar -->
+            <div class="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-100">
+              <button type="button" id="btn-toggle-furigana" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5 bg-teal-50 border-teal-200 text-teal-800">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                <span>假名標註：開</span>
+              </button>
+              <button type="button" id="btn-toggle-grammar-hl" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5 bg-teal-50 border-teal-200 text-teal-800">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>文法高亮：開</span>
+              </button>
+              <div class="flex items-center gap-1 ml-auto">
+                <select id="tts-speed" class="text-xs border border-[#E7E2D8] rounded-lg px-2 py-1.5 bg-[#FAF8F5] text-slate-700">
+                  <option value="0.75">0.75x 慢速</option>
+                  <option value="1" selected>1.0x 正常</option>
+                  <option value="1.2">1.2x 稍快</option>
+                </select>
+                <button type="button" id="btn-speak-article" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                  <span>朗讀全文</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Article Body -->
+          <div id="reader-body" class="jp-text text-base sm:text-lg text-slate-800 space-y-4 leading-loose"></div>
+
+          <!-- Article Source Link -->
+          <div id="reader-source-link-wrap" class="mt-5 hidden">
+            <a id="reader-source-link" href="https://news.web.nhk/news/easy/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F766E] hover:underline">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>前往原始網站閱讀更多</span>
+            </a>
+          </div>
+
+          <!-- Article End Vocab & Grammar Notes -->
+          <div id="reader-notes-box" class="mt-6 pt-5 border-t border-[#E7E2D8] space-y-4">
+            <div id="reader-vocab-notes-wrap" class="hidden">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
+                <i data-lucide="book-a" class="w-3.5 h-3.5 text-[#C2410C]"></i>
+                <span>文末重點單字解析</span>
+              </h4>
+              <div id="reader-vocab-notes" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <div id="reader-grammar-box">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
+                <i data-lucide="bookmark" class="w-3.5 h-3.5 text-[#0F766E]"></i>
+                <span>本篇出現的文法筆記</span>
+              </h4>
+              <div id="reader-grammar-tags" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Article Mini Quiz -->
+            <div id="reader-quiz-wrap" class="hidden pt-4 border-t border-slate-100 space-y-3">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <i data-lucide="help-circle" class="w-3.5 h-3.5 text-[#C2410C]"></i>
+                <span>文末理解小測驗</span>
+              </h4>
+              <div id="reader-quiz-list" class="space-y-3"></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: VOCAB & SRS ==================== -->
+    <section id="tab-vocab" class="tab-panel hidden space-y-5">
+      <!-- Stats Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl border border-[#E7E2D8] p-4 card-shadow">
+          <p class="text-xs text-slate-500">單字總數</p>
+          <p id="vocab-stat-total" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-[#E7E2D8] p-4 card-shadow">
+          <p class="text-xs text-slate-500">今日待複習</p>
+          <p id="vocab-stat-due" class="text-2xl font-bold text-[#C2410C] mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-[#E7E2D8] p-4 card-shadow">
+          <p class="text-xs text-slate-500">已熟練 (間隔 ≥ 7天)</p>
+          <p id="vocab-stat-mastered" class="text-2xl font-bold text-[#0F766E] mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-[#E7E2D8] p-4 card-shadow">
+          <p class="text-xs text-slate-500">今日已練習</p>
+          <p id="vocab-stat-reviewed" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Sub-mode Tabs & Add Word -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex bg-white p-1 rounded-xl border border-[#E7E2D8]">
+          <button type="button" data-vocab-mode="srs" class="vocab-mode-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors">SRS 翻卡複習</button>
+          <button type="button" data-vocab-mode="quiz" class="vocab-mode-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors">四選一測驗</button>
+          <button type="button" data-vocab-mode="list" class="vocab-mode-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors">單字庫清單</button>
+        </div>
+        <button type="button" id="btn-open-add-vocab" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-medium transition-colors shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>新增單字</span>
+        </button>
+      </div>
+
+      <!-- Mode A: SRS Flashcard -->
+      <div id="vocab-view-srs" class="max-w-2xl mx-auto">
+        <div id="srs-card-container" class="bg-white rounded-2xl border border-[#E7E2D8] p-6 sm:p-8 card-shadow text-center space-y-6">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span id="srs-progress">待複習 0 / 0</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="srs-show-reading-front" type="checkbox" class="rounded text-[#0F766E] focus:ring-0" />
+              <span>正面顯示假名</span>
+            </label>
+          </div>
+
+          <div id="srs-active-card" class="space-y-5">
+            <div class="py-4">
+              <span id="srs-pos" class="inline-block text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 mb-2"></span>
+              <div class="flex items-center justify-center gap-3">
+                <h3 id="srs-word" class="text-4xl sm:text-5xl font-bold text-slate-900 jp-text"></h3>
+                <button type="button" id="btn-srs-speak" class="p-2.5 rounded-full border border-[#E7E2D8] hover:bg-slate-50 text-slate-700" title="發音">
+                  <i data-lucide="volume-2" class="w-5 h-5"></i>
+                </button>
+              </div>
+              <p id="srs-reading-front" class="text-lg text-[#0F766E] font-medium mt-2 hidden"></p>
+            </div>
+
+            <div id="srs-back" class="hidden pt-5 border-t border-[#E7E2D8] space-y-4 text-left">
+              <div class="text-center">
+                <p id="srs-reading-back" class="text-lg font-medium text-[#0F766E]"></p>
+                <p id="srs-meaning" class="text-2xl font-bold text-slate-900 mt-1"></p>
+              </div>
+              <div id="srs-explanation-box" class="hidden bg-amber-50/60 rounded-xl p-3.5 border border-amber-200/70 text-xs text-slate-700 leading-relaxed">
+                <span class="font-bold text-amber-900">詳盡解說：</span>
+                <span id="srs-explanation"></span>
+              </div>
+              <div id="srs-example-box" class="bg-[#FAF8F5] rounded-xl p-4 border border-[#E7E2D8] space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-slate-500">實用例句</span>
+                  <button type="button" id="btn-srs-speak-example" class="text-xs text-[#0F766E] hover:underline flex items-center gap-1">
+                    <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> 朗讀例句
+                  </button>
+                </div>
+                <div id="srs-example"><div id="srs-examples-list" class="space-y-2 text-sm text-slate-800"></div></div>
+              </div>
+            </div>
+
+            <div id="srs-reveal-wrap" class="pt-2">
+              <button type="button" id="btn-srs-reveal" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm transition-colors">
+                顯示答案
+              </button>
+            </div>
+
+            <div id="srs-rating-wrap" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+              <button type="button" data-rate="again" class="srs-rate-btn py-2.5 px-3 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-800 text-sm font-medium transition-colors">
+                <div>忘記了</div>
+                <div class="text-[11px] opacity-75">今天再練</div>
+              </button>
+              <button type="button" data-rate="hard" class="srs-rate-btn py-2.5 px-3 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-sm font-medium transition-colors">
+                <div>有點難</div>
+                <div class="text-[11px] opacity-75">1 天後</div>
+              </button>
+              <button type="button" data-rate="good" class="srs-rate-btn py-2.5 px-3 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 text-sm font-medium transition-colors">
+                <div>記得</div>
+                <div id="srs-good-label" class="text-[11px] opacity-75">3 天後</div>
+              </button>
+              <button type="button" data-rate="easy" class="srs-rate-btn py-2.5 px-3 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-sm font-medium transition-colors">
+                <div>超熟練</div>
+                <div id="srs-easy-label" class="text-[11px] opacity-75">7 天後</div>
+              </button>
+            </div>
+          </div>
+
+          <div id="srs-empty-state" class="hidden py-8 space-y-3">
+            <div class="w-12 h-12 rounded-full bg-teal-50 text-[#0F766E] flex items-center justify-center mx-auto">
+              <i data-lucide="award" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">今日待複習單字已全部完成！</h3>
+            <p class="text-sm text-slate-500">你可以去文章閱讀器收錄新單字，或強制複習所有單字。</p>
+            <button type="button" id="btn-srs-practice-all" class="px-5 py-2 rounded-lg border border-[#E7E2D8] hover:bg-slate-50 text-sm font-medium text-slate-700">
+              全部單字再練一輪
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode B: Quiz -->
+      <div id="vocab-view-quiz" class="hidden max-w-2xl mx-auto">
+        <div class="bg-white rounded-2xl border border-[#E7E2D8] p-6 sm:p-8 card-shadow space-y-5">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span id="quiz-score-label">得分：0 / 0</span>
+            <button type="button" id="btn-quiz-next" class="text-[#0F766E] font-medium hover:underline">換一題 →</button>
+          </div>
+          <div class="text-center py-2">
+            <p class="text-xs text-slate-400 mb-1">選出正確的中文解釋</p>
+            <div class="flex items-center justify-center gap-2">
+              <h3 id="quiz-question-word" class="text-3xl sm:text-4xl font-bold text-slate-900 jp-text"></h3>
+              <button type="button" id="btn-quiz-speak" class="p-2 rounded-full border border-[#E7E2D8] hover:bg-slate-50 text-slate-700">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <p id="quiz-question-reading" class="text-sm text-[#0F766E] mt-1"></p>
+          </div>
+          <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <p id="quiz-feedback" class="text-center text-sm font-medium min-h-[20px]"></p>
+        </div>
+      </div>
+
+      <!-- Mode C: Vocab List -->
+      <div id="vocab-view-list" class="hidden space-y-3">
+        <div class="bg-white rounded-xl border border-[#E7E2D8] p-4 card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h4 class="text-sm font-bold text-slate-900">擴充日檢 N5–N3／N2 完整字庫（超過 4,000 字）</h4>
+            <p class="text-xs text-slate-500 mt-0.5">內建精選繁中解說與雙例句；可一鍵載入 OpenJLPT 開源字庫擴充至 4,000+ 字（含假名與例句）</p>
+          </div>
+          <button type="button" id="btn-load-openjlpt" class="px-4 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors shrink-0">
+            <i data-lucide="database" class="w-4 h-4"></i>
+            <span>載入 4,000+ 字庫</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="vocab-search" type="text" placeholder="搜尋單字、假名、解釋或分類..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E7E2D8] bg-white text-sm focus:outline-none focus:border-[#0F766E]" />
+          </div>
+          <select id="vocab-level-filter" class="px-3 py-2 rounded-xl border border-[#E7E2D8] bg-white text-sm text-slate-700 focus:outline-none">
+            <option value="ALL">全部級別</option>
+            <option value="N5">N5</option>
+            <option value="N4">N4</option>
+            <option value="N3">N3</option>
+            <option value="N2">N2</option>
+          </select>
+          <select id="vocab-category-filter" class="px-3 py-2 rounded-xl border border-[#E7E2D8] bg-white text-sm text-slate-700 focus:outline-none">
+            <option value="ALL">全部分類</option>
+            <option value="日常飲食">日常飲食</option>
+            <option value="交通旅遊">交通旅遊</option>
+            <option value="生活購物">生活購物</option>
+            <option value="職場學習">職場學習</option>
+            <option value="情緒與狀態">情緒與狀態</option>
+            <option value="自然與時間">自然與時間</option>
+            <option value="動作表現">動作表現</option>
+            <option value="一般詞彙">一般詞彙</option>
+          </select>
+          <select id="vocab-filter" class="px-3 py-2 rounded-xl border border-[#E7E2D8] bg-white text-sm text-slate-700 focus:outline-none">
+            <option value="ALL">全部進度</option>
+            <option value="DUE">今日待複習</option>
+            <option value="MASTERED">已熟練</option>
+          </select>
+        </div>
+        <div id="vocab-list-count" class="text-xs text-slate-500 px-1"></div>
+        <div id="vocab-table-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="vocab-load-more-wrap" class="hidden text-center pt-2">
+          <button type="button" id="btn-vocab-load-more" class="px-5 py-2 rounded-xl border border-[#E7E2D8] bg-white hover:bg-slate-50 text-sm font-medium text-slate-700">
+            顯示更多單字
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: GRAMMAR ==================== -->
+    <section id="tab-grammar" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">個人文法筆記庫</h2>
+          <p class="text-sm text-slate-500">整理接續方式、核心語感與易混淆文法對照</p>
+        </div>
+        <button type="button" id="btn-open-add-grammar" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white text-sm font-medium transition-colors shadow-sm shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>新增文法筆記</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="grammar-search" type="text" placeholder="搜尋文法句型、說明或例句..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E7E2D8] bg-white text-sm focus:outline-none focus:border-[#0F766E]" />
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto">
+          <button type="button" data-glevel="ALL" class="glevel-btn px-3 py-2 rounded-xl text-xs font-medium border transition-colors">全部</button>
+          <button type="button" data-glevel="N5" class="glevel-btn px-3 py-2 rounded-xl text-xs font-medium border transition-colors">N5</button>
+          <button type="button" data-glevel="N4" class="glevel-btn px-3 py-2 rounded-xl text-xs font-medium border transition-colors">N4</button>
+          <button type="button" data-glevel="N3" class="glevel-btn px-3 py-2 rounded-xl text-xs font-medium border transition-colors">N3</button>
+          <button type="button" data-glevel="N2" class="glevel-btn px-3 py-2 rounded-xl text-xs font-medium border transition-colors">N2</button>
+        </div>
+      </div>
+
+      <div id="grammar-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB: CULTURE & TRENDS ==================== -->
+    <section id="tab-culture" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">日本文化與流行資訊</h2>
+          <p class="text-sm text-slate-500">精選日文文化專欄（附中文翻譯）與 YouTube 頻道（含台灣創作者介紹日本）</p>
+        </div>
+        <button type="button" id="btn-open-add-culture" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white text-sm font-medium transition-colors shadow-sm shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>收錄文化／YT 資源</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-ctype="ALL" class="ctype-btn px-3.5 py-2 rounded-xl text-xs font-medium border transition-colors">全部內容</button>
+        <button type="button" data-ctype="article" class="ctype-btn px-3.5 py-2 rounded-xl text-xs font-medium border transition-colors">日文文化文章（附中文翻譯）</button>
+        <button type="button" data-ctype="youtube_jp" class="ctype-btn px-3.5 py-2 rounded-xl text-xs font-medium border transition-colors">日本創作者 YouTube</button>
+        <button type="button" data-ctype="youtube_tw" class="ctype-btn px-3.5 py-2 rounded-xl text-xs font-medium border transition-colors">台灣人介紹日本 YouTube</button>
+      </div>
+
+      <div id="culture-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 4: STATS & BACKUP ==================== -->
+    <section id="tab-stats" class="tab-panel hidden space-y-5 max-w-3xl mx-auto">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">學習進度與資料備份</h2>
+        <p class="text-sm text-slate-500">所有文章、單字與文法筆記皆儲存於本機瀏覽器，建議定期匯出 JSON 備份</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl border border-[#E7E2D8] p-5 card-shadow">
+          <p class="text-xs text-slate-500">已閱讀文章</p>
+          <p id="stat-articles-read" class="text-3xl font-bold text-slate-900 mt-1">0 / 0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-[#E7E2D8] p-5 card-shadow">
+          <p class="text-xs text-slate-500">熟練單字比率</p>
+          <p id="stat-vocab-ratio" class="text-3xl font-bold text-[#0F766E] mt-1">0%</p>
+        </div>
+        <div class="bg-white rounded-xl border border-[#E7E2D8] p-5 card-shadow">
+          <p class="text-xs text-slate-500">已掌握文法</p>
+          <p id="stat-grammar-mastered" class="text-3xl font-bold text-[#C2410C] mt-1">0 / 0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-[#E7E2D8] p-6 card-shadow space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="hard-drive" class="w-4 h-4 text-[#C2410C]"></i>
+              <span>Google 雲端硬碟自動同步（Apps Script）</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">貼上個人 Apps Script 網頁應用程式網址，即可直接將紀錄存成 Google Drive 中的 <code class="bg-slate-100 px-1 rounded">kotobacho-data.json</code></p>
+          </div>
+          <span id="gas-sync-status" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0">未設定</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Google Apps Script 網頁應用程式網址</label>
+          <input id="gas-sync-url" type="url" placeholder="https://script.google.com/macros/s/xxxxxx/exec" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm focus:outline-none focus:border-[#C2410C]" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" id="btn-gas-push" class="px-4 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white text-sm font-medium inline-flex items-center gap-1.5 transition-colors">
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+            <span>上傳到 Google 雲端</span>
+          </button>
+          <button type="button" id="btn-gas-pull" class="px-4 py-2 rounded-lg border border-[#E7E2D8] hover:bg-slate-50 text-slate-700 text-sm font-medium inline-flex items-center gap-1.5 transition-colors">
+            <i data-lucide="cloud-download" class="w-4 h-4"></i>
+            <span>從 Google 雲端拉取</span>
+          </button>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer ml-auto">
+            <input id="gas-auto-sync" type="checkbox" class="rounded text-[#C2410C] focus:ring-0" />
+            <span>儲存時自動上傳</span>
+          </label>
+        </div>
+
+        <details class="bg-[#FAF8F5] rounded-xl border border-[#E7E2D8] p-3 text-xs text-slate-600">
+          <summary class="font-medium text-slate-800 cursor-pointer select-none">查看 1 分鐘設定步驟與 Apps Script 程式碼</summary>
+          <div class="mt-2.5 space-y-2">
+            <p>1. 前往 <span class="font-mono text-slate-800">script.google.com</span> 建立新專案，貼上以下程式碼並儲存。</p>
+            <p>2. 點右上角「部署 → 新增部署作業」，類型選「網頁應用程式」，誰可以存取選「所有人」，部署後複製網址貼到上方即可。</p>
+            <div class="relative">
+              <pre id="gas-code-snippet" class="bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto text-[11px] leading-relaxed">const FILE_NAME = 'kotobacho-data.json';
+function getOrCreateFile() {
+  const files = DriveApp.getFilesByName(FILE_NAME);
+  return files.hasNext() ? files.next() : DriveApp.createFile(FILE_NAME, '{}', MimeType.PLAIN_TEXT);
+}
+function doGet() {
+  const data = getOrCreateFile().getBlob().getDataAsString();
+  return ContentService.createTextOutput(data || '{}').setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  const file = getOrCreateFile();
+  file.setContent(e.postData.contents);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+              <button type="button" id="btn-copy-gas-code" class="mt-2 px-3 py-1.5 rounded-md bg-white border border-[#E7E2D8] hover:bg-slate-50 text-slate-700 font-medium inline-flex items-center gap-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>複製程式碼</span>
+              </button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="bg-white rounded-xl border border-[#E7E2D8] p-6 card-shadow space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="cloud" class="w-4 h-4 text-[#0F766E]"></i>
+              <span>跨平台雲端同步（GitHub Gist 備選）</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">免費將你的文章、單字與文法進度存到私人 Secret Gist，在手機與電腦間同步</p>
+          </div>
+          <span id="cloud-sync-status" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">未設定</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">GitHub Personal Access Token（需勾選 gist 權限）</label>
+            <input id="cloud-gist-token" type="password" placeholder="ghp_xxxxxxxxxxxx" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm focus:outline-none focus:border-[#0F766E]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Gist ID（首次上傳會自動建立並填入）</label>
+            <input id="cloud-gist-id" type="text" placeholder="留空將自動建立私人 Gist" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm focus:outline-none focus:border-[#0F766E]" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <button type="button" id="btn-cloud-push" class="px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-medium inline-flex items-center gap-1.5 transition-colors">
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+            <span>上傳到雲端</span>
+          </button>
+          <button type="button" id="btn-cloud-pull" class="px-4 py-2 rounded-lg border border-[#E7E2D8] hover:bg-slate-50 text-slate-700 text-sm font-medium inline-flex items-center gap-1.5 transition-colors">
+            <i data-lucide="cloud-download" class="w-4 h-4"></i>
+            <span>從雲端拉取</span>
+          </button>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer ml-auto">
+            <input id="cloud-auto-sync" type="checkbox" class="rounded text-[#0F766E] focus:ring-0" />
+            <span>儲存時自動上傳</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-[#E7E2D8] p-6 card-shadow space-y-4">
+        <h3 class="font-bold text-slate-900">本機檔案備份</h3>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" id="btn-export-data" class="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium inline-flex items-center gap-2 transition-colors">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>匯出學習資料 (.json)</span>
+          </button>
+          <label class="px-4 py-2.5 rounded-lg border border-[#E7E2D8] hover:bg-slate-50 text-slate-700 text-sm font-medium inline-flex items-center gap-2 cursor-pointer transition-colors">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>匯入還原 (.json)</span>
+            <input id="input-import-data" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button type="button" id="btn-reset-demo" class="px-4 py-2.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 text-sm font-medium inline-flex items-center gap-2 transition-colors ml-auto">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>重設回預設範例</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Add Article Modal -->
+  <div id="modal-add-article" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#E7E2D8] max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">收錄新文章／新聞</h3>
+        <button type="button" class="modal-close p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-add-article" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">文章標題</label>
+          <input id="new-art-title" type="text" required placeholder="例：日本のコンビニで進むプラスチック削減" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm focus:outline-none focus:border-[#0F766E]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">來源／分類</label>
+            <input id="new-art-source" type="text" placeholder="例：NHK新聞、部落格" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm focus:outline-none focus:border-[#0F766E]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">預估程度</label>
+            <select id="new-art-level" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm bg-white focus:outline-none">
+              <option value="N5">N5</option>
+              <option value="N4">N4</option>
+              <option value="N3" selected>N3</option>
+              <option value="N2">N2</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">日文內文（支援 <code class="bg-slate-100 px-1 rounded">[漢字|かんじ]</code> 語法自訂假名）</label>
+          <textarea id="new-art-body" rows="6" required placeholder="貼上日文新聞或文章內容..." class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm jp-text focus:outline-none focus:border-[#0F766E]"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="modal-close px-4 py-2 rounded-lg border border-[#E7E2D8] text-sm font-medium text-slate-600 hover:bg-slate-50">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white text-sm font-medium">儲存文章</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Vocab Modal -->
+  <div id="modal-add-vocab" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#E7E2D8] max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">新增單字</h3>
+        <button type="button" class="modal-close p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-add-vocab" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">單字（漢字／假名）</label>
+            <input id="new-voc-word" type="text" required placeholder="例：削減" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">讀音（平假名）</label>
+            <input id="new-voc-reading" type="text" required placeholder="例：さくげん" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-1">
+            <label class="block text-xs font-medium text-slate-600 mb-1">詞性</label>
+            <select id="new-voc-pos" class="w-full px-2.5 py-2 rounded-lg border border-[#E7E2D8] text-sm bg-white">
+              <option value="名詞">名詞</option>
+              <option value="動詞">動詞</option>
+              <option value="い形容詞">い形容詞</option>
+              <option value="な形容詞">な形容詞</option>
+              <option value="副詞">副詞</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">中文解釋</label>
+            <input id="new-voc-meaning" type="text" required placeholder="例：減少、削減" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">例句（選填）</label>
+          <input id="new-voc-example" type="text" placeholder="例：プラスチックの削減に取り組んでいます。" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="modal-close px-4 py-2 rounded-lg border border-[#E7E2D8] text-sm font-medium text-slate-600 hover:bg-slate-50">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-medium">加入單字庫</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Grammar Modal -->
+  <div id="modal-add-grammar" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#E7E2D8] max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">新增文法筆記</h3>
+        <button type="button" class="modal-close p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-add-grammar" class="space-y-3">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">文法句型</label>
+            <input id="new-gram-pattern" type="text" required placeholder="例：〜ようにする" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">程度</label>
+            <select id="new-gram-level" class="w-full px-2.5 py-2 rounded-lg border border-[#E7E2D8] text-sm bg-white">
+              <option value="N5">N5</option>
+              <option value="N4" selected>N4</option>
+              <option value="N3">N3</option>
+              <option value="N2">N2</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">接續方式</label>
+          <input id="new-gram-conn" type="text" required placeholder="例：動詞辞書形・ない形 ＋ ようにする" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">核心語感與解釋</label>
+          <textarea id="new-gram-meaning" rows="2" required placeholder="例：盡量做到...、養成...的習慣（強調主觀努力）。" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">易混淆比較（選填）</label>
+          <input id="new-gram-compare" type="text" placeholder="例：〜ことにする（一次性的決定）vs 〜ようにする（持續的努力）" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">例句</label>
+          <input id="new-gram-example" type="text" required placeholder="例：毎日日本語のニュースを読むようにしています。" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="modal-close px-4 py-2 rounded-lg border border-[#E7E2D8] text-sm font-medium text-slate-600 hover:bg-slate-50">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white text-sm font-medium">儲存文法</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Culture / YT Modal -->
+  <div id="modal-add-culture" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#E7E2D8] max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">收錄日本文化／流行資源</h3>
+        <button type="button" class="modal-close p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-add-culture" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">類型</label>
+            <select id="new-cul-type" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm bg-white">
+              <option value="article">日文文化文章（附中文翻譯）</option>
+              <option value="youtube_jp">日本創作者 YouTube</option>
+              <option value="youtube_tw">台灣人介紹日本 YouTube</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">來源／頻道名稱</label>
+            <input id="new-cul-source" type="text" required placeholder="例：MATCHA、NyoNyoTV" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">標題</label>
+          <input id="new-cul-title" type="text" required placeholder="例：日本茶道入門與禮儀" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">網址（選填）</label>
+          <input id="new-cul-url" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">日文重點摘要／介紹</label>
+          <textarea id="new-cul-jp" rows="2" required placeholder="輸入日文摘要或看點..." class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm jp-text"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">中文翻譯／推薦說明</label>
+          <textarea id="new-cul-zh" rows="2" required placeholder="輸入繁體中文翻譯或說明..." class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="modal-close px-4 py-2 rounded-lg border border-[#E7E2D8] text-sm font-medium text-slate-600 hover:bg-slate-50">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white text-sm font-medium">儲存資源</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- In-page Confirm Modal -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#E7E2D8] max-w-sm w-full p-6 space-y-4 shadow-xl">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900">確認操作</h3>
+      <p id="confirm-msg" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="btn-confirm-cancel" class="px-4 py-2 rounded-lg border border-[#E7E2D8] text-sm font-medium text-slate-600 hover:bg-slate-50">取消</button>
+        <button type="button" id="btn-confirm-ok" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg transition-opacity duration-200"></div>
+
+  <script>
+    // ==================== MINI BUILT-IN DICTIONARY ====================
+    const MINI_DICT = {
+      '日本': { r: 'にほん', pos: '名詞', m: '日本' },
+      'コンビニ': { r: 'コンビニ', pos: '名詞', m: '便利商店' },
+      '最近': { r: 'さいきん', pos: '名詞・副詞', m: '最近' },
+      '環境': { r: 'かんきょう', pos: '名詞', m: '環境' },
+      '問題': { r: 'もんだい', pos: '名詞', m: '問題' },
+      '注目': { r: 'ちゅうもく', pos: '名詞・する動詞', m: '注目、關注' },
+      'プラスチック': { r: 'プラスチック', pos: '名詞', m: '塑膠' },
+      '削減': { r: 'さくげん', pos: '名詞・する動詞', m: '削減、減少' },
+      '取り組んで': { r: 'とりくんで', pos: '動詞', m: '致力於、著手處理（取り組む）' },
+      '取り組む': { r: 'とりくむ', pos: '動詞', m: '致力於、著手處理' },
+      'レジ袋': { r: 'レジぶくろ', pos: '名詞', m: '塑膠提袋、購物袋' },
+      '有料化': { r: 'ゆうりょうか', pos: '名詞', m: '收費化' },
+      'マイバッグ': { r: 'マイバッグ', pos: '名詞', m: '環保購物袋' },
+      '持参': { r: 'じさん', pos: '名詞・する動詞', m: '自備、攜帶' },
+      '増えました': { r: 'ふえました', pos: '動詞', m: '增加了（増える）' },
+      '増える': { r: 'ふえる', pos: '動詞', m: '增加' },
+      '弁当': { r: 'べんとう', pos: '名詞', m: '便當' },
+      '容器': { r: 'ようき', pos: '名詞', m: '容器' },
+      '紙': { r: 'かみ', pos: '名詞', m: '紙' },
+      '素材': { r: 'そざい', pos: '名詞', m: '材質、素材' },
+      '変更': { r: 'へんこう', pos: '名詞・する動詞', m: '變更、更換' },
+      '企業': { r: 'きぎょう', pos: '名詞', m: '企業' },
+      '東京': { r: 'とうきょう', pos: '名詞', m: '東京' },
+      '桜': { r: 'さくら', pos: '名詞', m: '櫻花' },
+      '開花': { r: 'かいか', pos: '名詞・する動詞', m: '開花' },
+      '季節': { r: 'きせつ', pos: '名詞', m: '季節' },
+      '天気': { r: 'てんき', pos: '名詞', m: '天氣' },
+      '予報': { r: 'よほう', pos: '名詞・する動詞', m: '預報' },
+      '気温': { r: 'きおん', pos: '名詞', m: '氣溫' },
+      '平年': { r: 'へいねん', pos: '名詞', m: '往年平均' },
+      '暖かい': { r: 'あたたかい', pos: 'い形容詞', m: '溫暖的' },
+      '週末': { r: 'しゅうまつ', pos: '名詞', m: '週末' },
+      '公園': { r: 'こうえん', pos: '名詞', m: '公園' },
+      '花見': { r: 'はなみ', pos: '名詞', m: '賞花' },
+      '観光客': { r: 'かんこうきゃく', pos: '名詞', m: '觀光客' },
+      '混雑': { r: 'こんざつ', pos: '名詞・する動詞', m: '擁擠、混雜' },
+      '在宅': { r: 'ざいたく', pos: '名詞', m: '在家、居家' },
+      '勤務': { r: 'きんむ', pos: '名詞・する動詞', m: '工作、執勤' },
+      '普及': { r: 'ふきゅう', pos: '名詞・する動詞', m: '普及' },
+      'カフェ': { r: 'カフェ', pos: '名詞', m: '咖啡廳' },
+      '集中': { r: 'しゅうちゅう', pos: '名詞・する動詞', m: '集中、專注' },
+      '習慣': { r: 'しゅうかん', pos: '名詞', m: '習慣' },
+      '仕事': { r: 'しごと', pos: '名詞', m: '工作' },
+      '効率': { r: 'こうりつ', pos: '名詞', m: '效率' },
+      '大切': { r: 'たいせつ', pos: 'な形容詞', m: '重要、珍貴' },
+      '毎日': { r: 'まいにち', pos: '名詞・副詞', m: '每天' },
+      '少し': { r: 'すこし', pos: '副詞', m: '稍微、一點點' },
+      '工夫': { r: 'くふう', pos: '名詞・する動詞', m: '下功夫、想辦法改善' }
+    };
+
+    // ==================== INITIAL DEFAULT DATA ====================
+    const DEFAULT_ARTICLES = [
+      {
+        id: 'art-1',
+        title: '日本のコンビニで進むプラスチック削減',
+        source: 'NHK やさしいことばニュース風',
+        sourceUrl: 'https://news.web.nhk/news/easy/',
+        level: 'N3',
+        date: '2026-12-01',
+        read: false,
+        grammarIds: ['gram-1', 'gram-3'],
+        paragraphs: [
+          '[最近|さいきん]、[日本|にほん]のコンビニでは[環境|かんきょう][問題|もんだい]への[注目|ちゅうもく]が[高|たか]まり、プラスチック[削減|さくげん]に[取|と]り[組|く]む[企業|きぎょう]が[増|ふ]えています。',
+          'レジ[袋|ぶくろ]の[有料化|ゆうりょうか]によって、マイバッグを[持参|じさん]する[客|きゃく]が多くなりました。また、お[弁当|べんとう]の[容器|ようき]やスプーンを[紙|かみ]や[木|き]の[素材|そざい]に[変更|へんこう]する[動|うご]きも[広|ひろ]がっています。',
+          '「[少|すこ]しでもゴミを[減|へ]らす[工夫|くふう]をしたい」と[話|はな]す[店員|てんいん]もおり、私たちも[毎日|まいにち]の買い物でエコバッグを[使|つか]うようにしています。'
+        ],
+        vocabNotes: [
+          { word: '削減（さくげん）', meaning: '減少、削減（名詞・する動詞）' },
+          { word: '取り組む（とりくむ）', meaning: '致力於、著手處理某件事' },
+          { word: '有料化（ゆうりょうか）', meaning: '收費化' },
+          { word: '持参（じさん）', meaning: '自備、隨身攜帶' }
+        ],
+        quiz: [
+          {
+            q: '本文のコンビニでは、なぜプラスチックのゴミが減っていますか。',
+            options: ['レジ袋の有料化や紙・木の素材への変更が進んでいるから', 'お弁当の販売をやめたから', 'コンビニの数が減ったから'],
+            answer: 0
+          },
+          {
+            q: '本文の内容と合っているものはどれですか。',
+            options: ['マイバッグを持参する客が減っている', 'エコバッグを毎日使うようにしている人がいる', 'スプーンはすべて金属になった'],
+            answer: 1
+          }
+        ]
+      },
+      {
+        id: 'art-2',
+        title: '東京の桜開花と週末の天気予報',
+        source: 'NHK やさしいことばニュース風',
+        sourceUrl: 'https://news.web.nhk/news/easy/',
+        level: 'N4',
+        date: '2026-11-28',
+        read: false,
+        grammarIds: ['gram-2', 'gram-4'],
+        paragraphs: [
+          '[気象庁|きしょうちょう]の[発表|はっぴょう]によると、今年の[東京|とうきょう]は[平年|へいねん]より[暖|あたた]かい日が[続|つづ]いているため、[桜|さくら]の[開花|かいか]が[早|はや]くなる[見込|みこ]みです。',
+          '[週末|しゅうまつ]は[晴|は]れて[気温|きおん]が20度まで上がるため、多くの[公園|こうえん]で[花見|はなみ]を[楽|たの]しむ人や[観光客|かんこうきゃく]で[混雑|こんざつ]するはずです。',
+          '人気のあるスポットへ行く場合は、朝早く出かけることにしたほうが[良|よ]いでしょう。'
+        ],
+        vocabNotes: [
+          { word: '気象庁（きしょうちょう）', meaning: '日本氣象廳' },
+          { word: '平年（へいねん）', meaning: '往年平均' },
+          { word: '見込み（みこみ）', meaning: '預估、預計' },
+          { word: '混雑（こんざつ）', meaning: '擁擠、人潮混雜' }
+        ],
+        quiz: [
+          {
+            q: '今年の東京の桜はどうなる見込みですか。',
+            options: ['平年より早く咲く見込みだ', '今年は咲かない見込みだ', '平年よりずっと遅くなる見込みだ'],
+            answer: 0
+          },
+          {
+            q: '人気の花見スポットへ行くとき、本文ではどうするのがよいと書いてありますか。',
+            options: ['夜遅くに行く', '朝早く出かける', '雨の日に行く'],
+            answer: 1
+          }
+        ]
+      },
+      {
+        id: 'art-3',
+        title: '日本のことば事典「茶の湯（茶道）」',
+        source: 'MATCHA やさしい日本語',
+        sourceUrl: 'https://matcha-jp.com/easy/1379',
+        level: 'N4',
+        date: '2026-11-25',
+        read: false,
+        grammarIds: ['gram-5', 'gram-8'],
+        paragraphs: [
+          '「[茶|ちゃ]の[湯|ゆ]」というのは、[日本|にほん]に[古|ふる]くから[伝|つた]わるやり[方|かた]で、お[客様|きゃくさま]に[抹茶|まっちゃ]をごちそうすることです。',
+          '[畳|たたみ]の[部屋|へや]がなかったらテーブルで、[畳|たたみ]に[正|ただ]しく[座|すわ]ることができなかったら、[椅子|いす]に座っても大丈夫です。',
+          '[伝統|でんとう]を[大切|たいせつ]にしながら、カジュアルに[楽|たの]しみたいと思う[日本人|にほんじん]も増えています。'
+        ],
+        vocabNotes: [
+          { word: 'ごちそうする', meaning: '款待、請客（抹茶）' },
+          { word: '畳（たたみ）', meaning: '榻榻米、日式草蓆' },
+          { word: '伝統（でんとう）', meaning: '傳統' },
+          { word: 'カジュアル', meaning: '輕鬆隨興的（casual）' }
+        ],
+        quiz: [
+          {
+            q: '「茶の湯」とは何ですか。',
+            options: ['お客様に抹茶をごちそうする日本の伝統的なやり方', '温泉に入ること', 'お寿司を作ること'],
+            answer: 0
+          },
+          {
+            q: '畳に正しく座れないときはどうしてもよいですか。',
+            options: ['参加してはいけない', '椅子に座ってもよい', '立って飲まなければならない'],
+            answer: 1
+          }
+        ]
+      },
+      {
+        id: 'art-4',
+        title: '在宅勤務の普及とカフェでの仕事術',
+        source: '日本職場文化專欄',
+        sourceUrl: 'https://matcha-jp.com/easy',
+        level: 'N3',
+        date: '2026-11-20',
+        read: true,
+        grammarIds: ['gram-5', 'gram-6'],
+        paragraphs: [
+          '[在宅|ざいたく][勤務|きんむ]が[普及|ふきゅう]したことで、家だけでなくカフェで[仕事|しごと]をする人が増えました。[気分|きぶん]を[変|か]えながら[作業|さぎょう]できるので、[集中|しゅうちゅう]しやすいという[声|こえ]も多いです。',
+          'しかし、周りがにぎやかだと[効率|こうりつ]が下がってしまうこともあります。そのため、午前中は家で[静|しず]かに資料を作り、午後はカフェでメールの[返信|へんしん]をするなど、場所を使い分ける[工夫|くふう]が[大切|たいせつ]です。'
+        ],
+        vocabNotes: [
+          { word: '在宅勤務（ざいたくきんむ）', meaning: '居家辦公、遠距工作' },
+          { word: '普及（ふきゅう）', meaning: '普及、推廣' },
+          { word: '効率（こうりつ）', meaning: '效率' },
+          { word: '使い分ける（つかいわける）', meaning: '視情況區分使用' }
+        ],
+        quiz: [
+          {
+            q: 'カフェで仕事をするメリットは何ですか。',
+            options: ['気分を変えながら作業できて集中しやすい', 'いつも静かで誰もいない', '無料で資料が印刷できる'],
+            answer: 0
+          },
+          {
+            q: '筆者はどうやって場所を使い分けていますか。',
+            options: ['一日中カフェにいる', '午前は家で資料を作り、午後はカフェでメール返信をする', '夜は公園で仕事をする'],
+            answer: 1
+          }
+        ]
+      }
+    ];
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const addDaysStr = (days) => {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    };
+
+    const DEFAULT_VOCAB = [
+      {
+        id: 'v-1', word: '食べる', reading: 'たべる', pos: '動詞（一段）', level: 'N5', category: '日常飲食',
+        meaning: '吃',
+        explanation: '最基礎的二類（一段）他動詞，ます形為「食べます」、て形為「食べて」。搭配助詞「を」表示吃的食物。',
+        examples: [
+          { ja: '朝ごはんにパンと卵を食べます。', zh: '早餐吃麵包和雞蛋。' },
+          { ja: '日本へ行ったら、本場のラーメンを食べたいです。', zh: '去日本的話，想吃道地的拉麵。' }
+        ],
+        interval: 0, nextReview: todayStr(), reps: 0
+      },
+      {
+        id: 'v-2', word: '美味しい', reading: 'おいしい', pos: 'い形容詞', level: 'N5', category: '日常飲食',
+        meaning: '好吃的、美味的',
+        explanation: '男女皆可使用的禮貌常用詞；男性在非正式場合有時會說「うまい」。否定形為「美味しくない」。',
+        examples: [
+          { ja: 'この店の抹茶アイスはとても美味しいです。', zh: '這家店的抹茶冰淇淋非常好吃。' },
+          { ja: '母が作ってくれた料理はいつも美味しい。', zh: '媽媽做的料理總是很好吃。' }
+        ],
+        interval: 0, nextReview: todayStr(), reps: 0
+      },
+      {
+        id: 'v-3', word: '駅', reading: 'えき', pos: '名詞', level: 'N5', category: '交通旅遊',
+        meaning: '車站',
+        explanation: '指電車或鐵路車站（公車站則是「バス停」）。常搭配「駅の前（駅前）」「駅に着く」。',
+        examples: [
+          { ja: '渋谷駅で友達と待ち合わせをします。', zh: '在澀谷車站和朋友會合。' },
+          { ja: '家から駅まで歩いて十分かかります。', zh: '從家裡走到車站需要十分鐘。' }
+        ],
+        interval: 3, nextReview: addDaysStr(2), reps: 2
+      },
+      {
+        id: 'v-4', word: '予約', reading: 'よやく', pos: '名詞・する動詞', level: 'N4', category: '交通旅遊',
+        meaning: '預約、預訂',
+        explanation: '餐廳、飯店、車票、醫院看診皆可使用「予約する」。「予約が埋まる」表示預約已滿。',
+        examples: [
+          { ja: '来週の旅行のために、ホテルを予約しました。', zh: '為了下週的旅行，我已經訂好飯店了。' },
+          { ja: '人気のレストランなので、事前に予約したほうがいいです。', zh: '因為是人氣餐廳，最好事先預約。' }
+        ],
+        interval: 0, nextReview: todayStr(), reps: 0
+      },
+      {
+        id: 'v-5', word: '準備', reading: 'じゅんび', pos: '名詞・する動詞', level: 'N4', category: '生活購物',
+        meaning: '準備',
+        explanation: '指事前把需要的物品或計畫弄妥當。常與「用意（ようい）」互換，但「準備」偏重流程或心理層面，「用意」偏重具體物品。',
+        examples: [
+          { ja: '会議の前に資料を準備しておきます。', zh: '在會議前先把資料準備好。' },
+          { ja: '旅行の準備はもう終わりましたか。', zh: '旅行的準備已經完成了嗎？' }
+        ],
+        interval: 1, nextReview: todayStr(), reps: 1
+      },
+      {
+        id: 'v-6', word: '持参', reading: 'じさん', pos: '名詞・する動詞', level: 'N3', category: '生活購物',
+        meaning: '自備、隨身攜帶',
+        explanation: '偏書面或新聞、公告用語，日常口語常說「持って行く／持って来る」。常用於「マイバッグ持参」「履歴書持参」。',
+        examples: [
+          { ja: 'レジ袋が有料になったので、マイバッグを持参します。', zh: '因為塑膠袋收費了，所以我會自備購物袋。' },
+          { ja: '面接の当日は筆記用具を持参してください。', zh: '面試當天請務必自行攜帶文具。' }
+        ],
+        interval: 0, nextReview: todayStr(), reps: 0
+      },
+      {
+        id: 'v-7', word: '削減', reading: 'さくげん', pos: '名詞・する動詞', level: 'N3', category: '職場學習',
+        meaning: '削減、減少',
+        explanation: '新聞高頻詞，多用於成本（コスト削減）、垃圾（ゴミ削減）、時間或預算的減少。',
+        examples: [
+          { ja: 'プラスチック削減に取り組む企業が増えています。', zh: '致力於減少塑膠的企業正在增加。' },
+          { ja: '無駄な会議を減らして、残業時間を削減したいです。', zh: '想減少無意義的會議，藉此縮減加班時間。' }
+        ],
+        interval: 0, nextReview: todayStr(), reps: 0
+      },
+      {
+        id: 'v-8', word: '効率', reading: 'こうりつ', pos: '名詞', level: 'N3', category: '職場學習',
+        meaning: '效率',
+        explanation: '常見搭配：「効率がいい／悪い」（效率高／低）、「効率を上げる」（提升效率）、「効率的（な）」（有效率的）。',
+        examples: [
+          { ja: '周りがにぎやかだと、仕事の効率が下がってしまいます。', zh: '周圍太吵雜的話，工作效率會下降。' },
+          { ja: 'ツールを使って、もっと効率よく勉強したいです。', zh: '想利用工具更有效率地學習。' }
+        ],
+        interval: 0, nextReview: todayStr(), reps: 0
+      },
+      {
+        id: 'v-9', word: '普及', reading: 'ふきゅう', pos: '名詞・する動詞', level: 'N3', category: '職場學習',
+        meaning: '普及、推廣',
+        explanation: '自動詞用法居多（〜が普及する），表示新技術、制度或習慣在社會上廣泛流傳開來。',
+        examples: [
+          { ja: '在宅勤務が普及したことで、働き方が変わりました。', zh: '隨著居家辦公的普及，工作型態也改變了。' },
+          { ja: 'スマートフォンは世界中に急速に普及しました。', zh: '智慧型手機在世界各地迅速普及。' }
+        ],
+        interval: 7, nextReview: addDaysStr(5), reps: 3
+      },
+      {
+        id: 'v-10', word: '工夫', reading: 'くふう', pos: '名詞・する動詞', level: 'N3', category: '動作表現',
+        meaning: '下功夫、想辦法改善',
+        explanation: '意指為了讓事情更好而動腦筋設計或改良，和中文「功夫（武術／時間）」意思不同，是台灣人常誤會的同形異義詞！',
+        examples: [
+          { ja: '少しでもゴミを減らす工夫をしたいです。', zh: '想多下點功夫來減少垃圾。' },
+          { ja: '毎日楽しく続けられるように、勉強方法を工夫しています。', zh: '為了能每天開心持續下去，我在學習方法上花了不少心思。' }
+        ],
+        interval: 3, nextReview: addDaysStr(2), reps: 2
+      },
+      {
+        id: 'v-11', word: '混雑', reading: 'こんざつ', pos: '名詞・する動詞', level: 'N3', category: '交通旅遊',
+        meaning: '擁擠、人潮混雜',
+        explanation: '用來形容道路塞車、電車或觀光景點人潮眾多。口語也常說「混む（こむ）」。',
+        examples: [
+          { ja: '週末は花見の観光客で公園が混雑するはずです。', zh: '週末公園應該會因為賞花的觀光客而非常擁擠。' },
+          { ja: '朝の通勤時間は駅がとても混雑します。', zh: '早上的通勤時間車站會非常擁擠。' }
+        ],
+        interval: 1, nextReview: todayStr(), reps: 1
+      },
+      {
+        id: 'v-12', word: '安心', reading: 'あんしん', pos: '名詞・な形容詞・する動詞', level: 'N4', category: '情緒與狀態',
+        meaning: '放心、安心',
+        explanation: '注意「安心する」是自動詞，表示自己鬆了一口氣；若要讓別人安心則是「安心させる」。',
+        examples: [
+          { ja: 'テストの結果が良くて、ほっと安心しました。', zh: '考試結果很好，讓我鬆了一口氣、安心許多。' },
+          { ja: '連絡をもらえて、ようやく安心できました。', zh: '收到聯絡後，總算能放心了。' }
+        ],
+        interval: 0, nextReview: todayStr(), reps: 0
+      },
+      {
+        id: 'v-13', word: '季節', reading: 'きせつ', pos: '名詞', level: 'N4', category: '自然與時間',
+        meaning: '季節',
+        explanation: '日本四季（春夏秋冬）分明，常與「季節の変わり目（換季時節）」「季節限定（季節限定）」連用。',
+        examples: [
+          { ja: '日本には美しい四つの季節があります。', zh: '日本有美麗的四個季節。' },
+          { ja: '季節の変わり目は風邪をひきやすいので気をつけてください。', zh: '換季時節容易感冒，請多加小心。' }
+        ],
+        interval: 0, nextReview: todayStr(), reps: 0
+      },
+      {
+        id: 'v-14', word: '伝統', reading: 'でんとう', pos: '名詞', level: 'N3', category: '日常飲食',
+        meaning: '傳統',
+        explanation: '常用搭配：「伝統的な文化（傳統文化）」、「伝統を守る（守護傳統）」。',
+        examples: [
+          { ja: '茶道は日本に古くから伝わる伝統文化です。', zh: '茶道是日本自古流傳下來的傳統文化。' },
+          { ja: '伝統を大切にしながら、新しいものを取り入れます。', zh: '在重視傳統的同時，也融入新的事物。' }
+        ],
+        interval: 0, nextReview: todayStr(), reps: 0
+      }
+    ];
+
+    const DEFAULT_GRAMMAR = [
+      { id: 'gram-n5-1', pattern: '〜ています', level: 'N5', conn: '動詞て形 ＋ います', meaning: '表示「正在進行某動作」或「動作完成後的持續狀態」（如結婚、居住、穿著）。', compare: '「今食べています」（正在吃）；「東京に住んでいます」（住在東京的狀態）。', example: '今、カフェで日本語の新聞を読んでいます。', keywords: ['ています'], mastered: true },
+      { id: 'gram-n5-2', pattern: '〜てから', level: 'N5', conn: '動詞て形 ＋ から', meaning: '表示「做完 A 之後，再做 B」，強調前後動作的時間順序。', compare: '「〜たあとで」意思相近，但「〜てから」更強調兩個動作的緊密接續。', example: '手を洗ってから、晩ごはんを食べます。', keywords: ['てから'], mastered: true },
+      { id: 'gram-n5-3', pattern: '〜たいです', level: 'N5', conn: '動詞ます形（去ます）＋ たいです', meaning: '表示第一人稱「想要做…」。', compare: '表達第三人稱想做某事時，須改用「〜たがっています」。', example: '来年、京都へ桜を見に行きたいです。', keywords: ['たいです'], mastered: true },
+      { id: 'gram-n5-4', pattern: '〜なければならない', level: 'N5', conn: '動詞ない形（去い）＋ なければならない', meaning: '表示義務或必要性「必須…、不得不…」。', compare: '口語常縮略為「〜なきゃ」「〜なくちゃ」。', example: '明日テストがあるので、今夜は早く寝なければなりません。', keywords: ['なければならない'], mastered: false },
+      { id: 'gram-2', pattern: '〜はずだ', level: 'N4', conn: '普通形（な形＋な／名＋の）＋ はずだ', meaning: '根據客觀理由或證據推測「應該…、理應…」。', compare: '「〜わけだ」（得出必然結論）vs「〜はずだ」（有依據的合理推測）', example: '週末は気温が上がるため、公園は観光客で混雑するはずです。', keywords: ['はずです', 'はずだ'], mastered: false },
+      { id: 'gram-3', pattern: '〜ようにしている', level: 'N4', conn: '動詞辞書形・ない形 ＋ ようにしている', meaning: '表示為了達成某個目標，平時「盡量做到…、養成…的習慣」。', compare: '「〜ことにしている」（個人固定的規定）vs「〜ようにしている」（持續努力去做到）', example: '毎日の買い物でエコバッグを使うようにしています。', keywords: ['ようにしています', 'ようにする'], mastered: true },
+      { id: 'gram-4', pattern: '〜ことにする', level: 'N4', conn: '動詞辞書形・ない形 ＋ ことにする', meaning: '表示說話者主觀「決定做…」。', compare: '「〜ことになる」（客觀決定／團體決定）vs「〜ことにする」（自己決定）', example: '混まないうちに、朝早く出かけることにしました。', keywords: ['ことにした', 'ことにする'], mastered: false },
+      { id: 'gram-5', pattern: '〜ながら', level: 'N4', conn: '動詞ます形（去ます）＋ ながら', meaning: '表示同一個主語「一邊…一邊…」同時進行兩個動作。', compare: '前後主語必須相同；後項才是主要動作。', example: '気分を変えながら作業できるので、集中しやすいです。', keywords: ['ながら'], mastered: true },
+      { id: 'gram-6', pattern: '〜てしまう', level: 'N4', conn: '動詞て形 ＋ しまう（口語：〜ちゃう）', meaning: '表示動作「完全結束」或帶有「遺憾、不小心、無奈」的語氣。', compare: '閱讀新聞與口語時非常高頻，常用來表達不如預期的結果。', example: '周りがにぎやかだと効率が下がってしまうこともあります。', keywords: ['てしまう', 'ってしまう', 'てしまいます'], mastered: false },
+      { id: 'gram-n4-1', pattern: '〜てみる', level: 'N4', conn: '動詞て形 ＋ みる', meaning: '表示「試著做…看看」。', compare: '常用於勸誘或體驗新事物，如「食べてみてください」（請吃吃看）。', example: '機会があれば、茶道に参加してみてください。', keywords: ['てみる', 'てみて'], mastered: true },
+      { id: 'gram-n4-2', pattern: '〜そうだ（樣態）', level: 'N4', conn: '動詞ます形・い形（去い）・な形 ＋ そうだ', meaning: '從外觀看起來「好像…、快要…」。', compare: '「雨が降りそうだ」（看烏雲覺得快下雨）；注意「いい」要變成「よさそうだ」。', example: 'この抹茶ケーキはとても美味しそうですね。', keywords: ['そうだ', 'そうです'], mastered: false },
+      { id: 'gram-1', pattern: '〜によって', level: 'N3', conn: '名詞 ＋ によって', meaning: '表示「因為…、由於…」或「藉由…（手段）」、或「因…而異」。', compare: '「〜のおかげで」（正面感謝）vs「〜によって」（客觀原因或方法）', example: 'レジ袋の有料化によって、マイバッグを持参する客が多くなりました。', keywords: ['によって'], mastered: true },
+      { id: 'gram-8', pattern: '〜というのは', level: 'N3', conn: '名詞・普通形 ＋ というのは', meaning: '用於下定義或解釋某個名詞／說法，「所謂的…是指…」。', compare: '文章與新聞常出現，用來向讀者說明專有名詞。', example: '「茶の湯」というのは、お客様に抹茶をごちそうすることです。', keywords: ['というのは'], mastered: false },
+      { id: 'gram-n3-1', pattern: '〜わけだ', level: 'N3', conn: '普通形（な形＋な／名＋な）＋ わけだ', meaning: '根據前面已知的事實，得出理所當然的結論「難怪…、也就是說…」。', compare: '「〜わけではない」（並非…）vs「〜わけだ」（難怪如此）。', example: '毎日三時間も練習しているのだから、上手になるわけだ。', keywords: ['わけだ'], mastered: false },
+      { id: 'gram-n3-2', pattern: '〜うちに', level: 'N3', conn: '動詞辞書形・ている・ない形 ＋ うちに', meaning: '趁著某種狀態還沒改變之前「趁著…趕快做…」。', compare: '「冷めないうちに食べてください」（趁還沒涼掉趕快吃）。', example: '忘れないうちに、すぐ単語帳にメモしておきます。', keywords: ['うちに'], mastered: false },
+      { id: 'gram-n3-3', pattern: '〜ば〜ほど', level: 'N3', conn: '動詞／形容詞假定形 ＋ ば ＋ 原形 ＋ ほど', meaning: '表示「越…就越…」。', compare: '前半使用假定形（ば形），後半使用原形接「ほど」。', example: '日本語は読めば読むほど、面白さがわかってきます。', keywords: ['ほど'], mastered: false }
+    ];
+
+    const DEFAULT_CULTURE = [
+      {
+        id: 'cul-1',
+        type: 'article',
+        source: 'MATCHA やさしい日本語',
+        title: '日本のことば事典「茶の湯（茶道）」',
+        url: 'https://matcha-jp.com/easy/1379',
+        jp: '「茶の湯」というのは、日本に古くから伝わるやり方で、お客様に抹茶をごちそうすることです。最近は、伝統を大切にしながらカジュアルに楽しみたいと思う日本人も増えています。',
+        zh: '「茶之湯（茶道）」是日本自古流傳下來的待客之道，指以抹茶款待賓客。近年來，也有越來越多日本人希望在重視傳統的同時，能以更輕鬆隨興的方式享受茶道。'
+      },
+      {
+        id: 'cul-2',
+        type: 'article',
+        source: 'MATCHA やさしい日本語',
+        title: '日本のお茶の種類 ～抹茶、煎茶など～',
+        url: 'https://matcha-jp.com/easy/writer/matcha',
+        jp: '日本には抹茶や煎茶、ほうじ茶など、いろいろな種類のお茶があります。同じ茶葉から作られていても、作り方によって香りや味が大きく変わります。',
+        zh: '日本有抹茶、煎茶、焙茶等多種茶類。即使使用相同的茶葉製作，依據製法的不同，香氣和味道也會產生很大的差異。'
+      },
+      {
+        id: 'cul-3',
+        type: 'article',
+        source: 'NHK やさしいことばニュース',
+        title: 'やさしい日本語で読む最新ニュース',
+        url: 'https://news.web.nhk/news/easy/',
+        jp: 'NHKが提供する「やさしいことばニュース」は、日本に住む外国人や小中学生のために、簡単な日本語とふりがなで毎日のニュースを伝えています。',
+        zh: '由 NHK 提供的「簡單日語新聞」，專為住在日本的外國人與中小學生設計，用平易近人的日文搭配假名標註傳遞每日新聞。'
+      },
+      {
+        id: 'cul-4',
+        type: 'youtube_jp',
+        source: 'あかね的日本語教室',
+        title: 'Learn Japanese with November News & Trends【N3-N2】',
+        url: 'https://www.youtube.com/watch?v=4vQ2fDPsBK8',
+        jp: '日本の最新ニュースや季節のイベントについて、自然な日本語でわかりやすく話すリスニング動画です。',
+        zh: '由日本日語老師以自然語速聊聊日本最新新聞與季節話題，非常適合 N3–N2 程度練習聽力與掌握日本流行時事。'
+      },
+      {
+        id: 'cul-5',
+        type: 'youtube_jp',
+        source: '日本語の森（NIHONGONOMORI）',
+        title: 'ニュースの日本語を勉強しようぜ！',
+        url: 'https://www.youtube.com/watch?v=NDzcKBMe-Qc',
+        jp: '日本語でニュースの表現や社会トピックを解説してくれる人気チャンネルです。',
+        zh: '用全日語深入淺出解析新聞日文與日本社會議題，幫助擺脫課本腔、直接聽懂日本媒體用語。'
+      },
+      {
+        id: 'cul-6',
+        type: 'youtube_tw',
+        source: 'NyoNyoTV 妞妞TV（台灣旅日母女）',
+        title: '日本最新潮流殿堂！原宿 KIDDY LAND 熱門 IP 與限定周邊',
+        url: 'https://www.youtube.com/watch?v=VE3aMxaf0X4',
+        jp: '原宿の最新トレンドショップや日本限定グッズを台湾人目線でリアルに紹介しています。',
+        zh: '住在日本的台灣母女頻道，從台灣人視角實測日本最新流行話題、原宿潮玩與便利商店限定美食。'
+      },
+      {
+        id: 'cul-7',
+        type: 'youtube_tw',
+        source: '工頭堅。（台灣旅遊達人）',
+        title: '2025日本各地玩什麼？20分鐘完整認識日本旅遊地理',
+        url: 'https://www.youtube.com/watch?v=Ic-XJlGkcGw',
+        jp: '北海道から九州まで、日本の各地域の地理や観光の特徴をわかりやすく整理したガイドです。',
+        zh: '用台灣旅人的視角系統整理關東、關西、東北、北海道到九州的地理與文化特色，讀日本旅遊新聞時超有畫面感。'
+      },
+      {
+        id: 'cul-8',
+        type: 'youtube_tw',
+        source: '佐榮寫真館（台日歷史文化）',
+        title: '日本時代的台灣修學旅行：奈良、京都神社之旅（附日文字幕）',
+        url: 'https://www.youtube.com/watch?v=Q0x7k_X28_o',
+        jp: '日本語字幕付きで、台湾と日本の歴史的なつながりや奈良・京都の文化を紹介しています。',
+        zh: '由台灣史研究者製作並貼心附上完整日文字幕，邊了解台日文化淵源邊對照日文表達。'
+      }
+    ];
+
+    // ==================== STATE MANAGEMENT ====================
+    const STORAGE_KEY = 'kotobacho_jp_hub_v1';
+    let state = {
+      activeTab: 'reader',
+      activeArticleId: 'art-1',
+      showFurigana: true,
+      showGrammarHL: true,
+      articles: [],
+      vocab: [],
+      grammar: [],
+      culture: [],
+      reviewedTodayCount: 0,
+      reviewedDate: todayStr(),
+      vocabMode: 'srs',
+      vocabListLimit: 40,
+      srsPracticeAll: false,
+      srsIndex: 0,
+      srsRevealed: false,
+      quizScore: 0,
+      quizTotal: 0,
+      quizCurrent: null,
+      grammarLevelFilter: 'ALL',
+      cultureTypeFilter: 'ALL',
+      selectedToken: null
+    };
+
+    function mergeDefaults(existing, defaults) {
+      const map = new Map(existing.map(item => [item.id, item]));
+      defaults.forEach(d => {
+        if (!map.has(d.id)) {
+          existing.push(structuredClone(d));
+        } else {
+          // Enrich existing default items with new metadata fields if missing
+          const cur = map.get(d.id);
+          if (d.examples && !cur.examples) cur.examples = structuredClone(d.examples);
+          if (d.explanation && !cur.explanation) cur.explanation = d.explanation;
+          if (d.category && !cur.category) cur.category = d.category;
+          if (d.level && !cur.level) cur.level = d.level;
+          if (d.quiz && !cur.quiz) cur.quiz = structuredClone(d.quiz);
+          if (d.vocabNotes && !cur.vocabNotes) cur.vocabNotes = structuredClone(d.vocabNotes);
+          if (d.sourceUrl && !cur.sourceUrl) cur.sourceUrl = d.sourceUrl;
+        }
+      });
+      return existing;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.articles = mergeDefaults(Array.isArray(parsed.articles) ? parsed.articles : [], DEFAULT_ARTICLES);
+          state.vocab = mergeDefaults(Array.isArray(parsed.vocab) ? parsed.vocab : [], DEFAULT_VOCAB);
+          state.grammar = mergeDefaults(Array.isArray(parsed.grammar) ? parsed.grammar : [], DEFAULT_GRAMMAR);
+          state.culture = mergeDefaults(Array.isArray(parsed.culture) ? parsed.culture : [], DEFAULT_CULTURE);
+          state.activeArticleId = parsed.activeArticleId || state.articles[0]?.id || null;
+          state.showFurigana = parsed.showFurigana !== undefined ? parsed.showFurigana : true;
+          state.showGrammarHL = parsed.showGrammarHL !== undefined ? parsed.showGrammarHL : true;
+          if (parsed.reviewedDate === todayStr()) {
+            state.reviewedTodayCount = parsed.reviewedTodayCount || 0;
+          }
+          return;
+        }
+      } catch (e) {
+        // Fallback to defaults
+      }
+      state.articles = structuredClone(DEFAULT_ARTICLES);
+      state.vocab = structuredClone(DEFAULT_VOCAB);
+      state.grammar = structuredClone(DEFAULT_GRAMMAR);
+      state.culture = structuredClone(DEFAULT_CULTURE);
+      state.activeArticleId = state.articles[0].id;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          articles: state.articles,
+          vocab: state.vocab,
+          grammar: state.grammar,
+          culture: state.culture,
+          activeArticleId: state.activeArticleId,
+          showFurigana: state.showFurigana,
+          showGrammarHL: state.showGrammarHL,
+          reviewedTodayCount: state.reviewedTodayCount,
+          reviewedDate: todayStr()
+        }));
+      } catch (e) {
+        // Ignore storage quota errors in sandbox
+      }
+    }
+
+    // ==================== UTILITIES ====================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function speakJapanese(text, rate = 1) {
+      if (!('speechSynthesis' in window)) {
+        showToast('此瀏覽器不支援語音朗讀');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/\[([^\]|]+)\|[^\]]+\]/g, '$1');
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = 'ja-JP';
+      utter.rate = Number(rate) || 1;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stripRubyMarkup(text) {
+      return text.replace(/\[([^\]|]+)\|[^\]]+\]/g, '$1');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Parse a paragraph with optional [漢字|かんじ] into interactive word tokens
+    function tokenizeParagraph(paragraph, articleGrammarIds) {
+      // Split by [漢字|かんじ] first, then tokenize plain Japanese segments
+      const parts = paragraph.split(/(\[[^\]|]+\|[^\]]+\])/g);
+      const plainText = stripRubyMarkup(paragraph);
+      const sentences = plainText.split(/(?<=[。！？])/).filter(Boolean);
+
+      const getSentenceForOffset = (word) => {
+        return sentences.find(s => s.includes(word)) || plainText;
+      };
+
+      const savedSet = new Set(state.vocab.map(v => v.word));
+      let html = '';
+
+      parts.forEach(part => {
+        if (!part) return;
+        const rubyMatch = part.match(/^\[([^\]|]+)\|([^\]]+)\]$/);
+        if (rubyMatch) {
+          const word = rubyMatch[1];
+          const reading = rubyMatch[2];
+          const savedCls = savedSet.has(word) ? 'is-saved' : '';
+          const sent = escapeHtml(getSentenceForOffset(word));
+          html += `<span class="word-token ${savedCls}" data-word="${escapeHtml(word)}" data-reading="${escapeHtml(reading)}" data-sentence="${sent}"><ruby>${escapeHtml(word)}<rt>${escapeHtml(reading)}</rt></ruby></span>`;
+          return;
+        }
+
+        // Plain segment: split into kanji/katakana/hiragana/punctuation chunks
+        const chunks = part.match(/[\u4E00-\u9FAF]+[\u3040-\u309F]{0,2}|[\u30A0-\u30FFー]+|[\u3040-\u309F]+|[0-9A-Za-z]+|[^\s]/g) || [part];
+        chunks.forEach(chunk => {
+          const isPunct = /^[。、！？「」『』（）・\s]+$/.test(chunk);
+          if (isPunct) {
+            html += escapeHtml(chunk);
+          } else {
+            const savedCls = savedSet.has(chunk) ? 'is-saved' : '';
+            const dictEntry = MINI_DICT[chunk];
+            const reading = dictEntry ? dictEntry.r : '';
+            const sent = escapeHtml(getSentenceForOffset(chunk));
+            const inner = reading && /[\u4E00-\u9FAF]/.test(chunk)
+              ? `<ruby>${escapeHtml(chunk)}<rt>${escapeHtml(reading)}</rt></ruby>`
+              : escapeHtml(chunk);
+            html += `<span class="word-token ${savedCls}" data-word="${escapeHtml(chunk)}" data-reading="${escapeHtml(reading)}" data-sentence="${sent}">${inner}</span>`;
+          }
+        });
+      });
+
+      // Highlight grammar keywords gently on text nodes is tricky if split across tokens,
+      // so we highlight matching grammar patterns inside non-tag spans when simple match exists.
+      if (articleGrammarIds && articleGrammarIds.length) {
+        articleGrammarIds.forEach(gid => {
+          const g = state.grammar.find(item => item.id === gid);
+          if (!g || !g.keywords) return;
+          g.keywords.forEach(kw => {
+            // Only wrap if kw appears intact in HTML text (not inside attributes)
+            const regex = new RegExp(`(>[^<]*)(${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})([^<]*<)`, 'g');
+            html = html.replace(regex, `$1<span class="grammar-highlight" data-gid="${gid}" title="點擊查看文法：${escapeHtml(g.pattern)}">$2</span>$3`);
+          });
+        });
+      }
+
+      return html;
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+          active ? 'bg-[#FAF8F5] text-[#C2410C] font-semibold border border-[#E7E2D8]' : 'text-slate-600 hover:bg-slate-50'
+        }`;
+      });
+
+      if (tabName === 'vocab') renderVocabTab();
+      if (tabName === 'grammar') renderGrammarTab();
+      if (tabName === 'culture') renderCultureTab();
+      if (tabName === 'stats') renderStatsTab();
+    }
+
+    function updateDueBadge() {
+      const due = getDueVocab().length;
+      const badge = document.getElementById('nav-due-badge');
+      badge.textContent = due;
+      badge.className = due > 0
+        ? 'ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-orange-100 text-orange-800'
+        : 'ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-500';
+    }
+
+    // ==================== READER RENDERING ====================
+    function renderReaderTab() {
+      const filterLevel = document.getElementById('article-level-filter').value;
+      const filtered = state.articles.filter(a => filterLevel === 'ALL' || a.level === filterLevel);
+      document.getElementById('article-count').textContent = state.articles.length;
+
+      const listEl = document.getElementById('article-list');
+      listEl.innerHTML = '';
+      if (!filtered.length) {
+        listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">此程度尚無文章</p>';
+      } else {
+        filtered.forEach(art => {
+          const active = art.id === state.activeArticleId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left p-3 rounded-xl border transition-all ${
+            active ? 'bg-orange-50/70 border-[#C2410C]/40' : 'bg-[#FAF8F5]/60 border-transparent hover:border-[#E7E2D8]'
+          }`;
+          btn.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-[#E7E2D8] text-slate-700">${escapeHtml(art.level)}</span>
+              <span class="text-[11px] text-slate-400 flex items-center gap-1">
+                ${art.read ? '<span class="text-[#0F766E] font-medium">✓ 已讀</span>' : ''}
+                ${escapeHtml(art.date)}
+              </span>
+            </div>
+            <div class="text-sm font-bold text-slate-900 jp-text leading-snug line-clamp-2">${escapeHtml(art.title)}</div>
+            <div class="text-[11px] text-slate-500 mt-1">${escapeHtml(art.source)}</div>
+          `;
+          btn.addEventListener('click', () => {
+            state.activeArticleId = art.id;
+            saveState();
+            renderReaderTab();
+          });
+          listEl.appendChild(btn);
+        });
+      }
+
+      const activeArt = state.articles.find(a => a.id === state.activeArticleId) || state.articles[0];
+      if (!activeArt) return;
+      state.activeArticleId = activeArt.id;
+
+      document.getElementById('reader-level-badge').textContent = activeArt.level;
+      document.getElementById('reader-source').textContent = activeArt.source;
+      document.getElementById('reader-date').textContent = activeArt.date;
+      document.getElementById('reader-title').textContent = activeArt.title;
+
+      const markBtn = document.getElementById('btn-mark-read');
+      markBtn.innerHTML = activeArt.read
+        ? '<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#0F766E]"></i><span class="text-[#0F766E]">已讀完成</span>'
+        : '<i data-lucide="circle" class="w-3.5 h-3.5"></i><span>標記已讀</span>';
+
+      // Furigana & Grammar toggle buttons
+      const furiBtn = document.getElementById('btn-toggle-furigana');
+      furiBtn.className = `px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5 ${
+        state.showFurigana ? 'bg-teal-50 border-teal-200 text-teal-800' : 'bg-white border-[#E7E2D8] text-slate-600'
+      }`;
+      furiBtn.querySelector('span').textContent = `假名標註：${state.showFurigana ? '開' : '關'}`;
+
+      const gramBtn = document.getElementById('btn-toggle-grammar-hl');
+      gramBtn.className = `px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5 ${
+        state.showGrammarHL ? 'bg-teal-50 border-teal-200 text-teal-800' : 'bg-white border-[#E7E2D8] text-slate-600'
+      }`;
+      gramBtn.querySelector('span').textContent = `文法高亮：${state.showGrammarHL ? '開' : '關'}`;
+
+      const bodyEl = document.getElementById('reader-body');
+      bodyEl.classList.toggle('hide-furigana', !state.showFurigana);
+      bodyEl.classList.toggle('hide-grammar-hl', !state.showGrammarHL);
+
+      const gIds = activeArt.grammarIds || [];
+      bodyEl.innerHTML = activeArt.paragraphs.map(p => `<p>${tokenizeParagraph(p, gIds)}</p>`).join('');
+
+      // Source URL
+      const srcWrap = document.getElementById('reader-source-link-wrap');
+      const srcLink = document.getElementById('reader-source-link');
+      if (activeArt.sourceUrl) {
+        srcWrap.classList.remove('hidden');
+        srcLink.href = activeArt.sourceUrl;
+      } else {
+        srcWrap.classList.add('hidden');
+      }
+
+      // Vocab notes at bottom of article
+      const vNotesWrap = document.getElementById('reader-vocab-notes-wrap');
+      const vNotesEl = document.getElementById('reader-vocab-notes');
+      if (activeArt.vocabNotes && activeArt.vocabNotes.length) {
+        vNotesWrap.classList.remove('hidden');
+        vNotesEl.innerHTML = activeArt.vocabNotes.map(vn => `
+          <div class="bg-[#FAF8F5] rounded-lg p-2.5 border border-[#E7E2D8] text-xs">
+            <span class="font-bold text-slate-900 jp-text">${escapeHtml(vn.word)}</span>
+            <p class="text-slate-600 mt-0.5">${escapeHtml(vn.meaning)}</p>
+          </div>
+        `).join('');
+      } else {
+        vNotesWrap.classList.add('hidden');
+      }
+
+      // Mini quiz at bottom of article
+      const qWrap = document.getElementById('reader-quiz-wrap');
+      const qList = document.getElementById('reader-quiz-list');
+      if (activeArt.quiz && activeArt.quiz.length) {
+        qWrap.classList.remove('hidden');
+        qList.innerHTML = '';
+        activeArt.quiz.forEach((item, qIdx) => {
+          const box = document.createElement('div');
+          box.className = 'bg-[#FAF8F5] rounded-xl p-4 border border-[#E7E2D8] space-y-2.5';
+          box.innerHTML = `
+            <p class="text-sm font-bold text-slate-900 jp-text">${qIdx + 1}. ${escapeHtml(item.q)}</p>
+            <div class="space-y-1.5">
+              ${item.options.map((opt, oIdx) => `
+                <button type="button" data-qopt="${oIdx}" class="w-full text-left px-3 py-2 rounded-lg border border-[#E7E2D8] bg-white hover:bg-orange-50 text-xs sm:text-sm text-slate-800 jp-text transition-colors">${escapeHtml(opt)}</button>
+              `).join('')}
+            </div>
+            <p class="quiz-art-fb text-xs font-medium min-h-[16px]"></p>
+          `;
+          box.querySelectorAll('[data-qopt]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const chosen = Number(btn.dataset.qopt);
+              const fb = box.querySelector('.quiz-art-fb');
+              box.querySelectorAll('[data-qopt]').forEach(b => b.disabled = true);
+              if (chosen === item.answer) {
+                btn.className = 'w-full text-left px-3 py-2 rounded-lg border border-emerald-400 bg-emerald-50 text-xs sm:text-sm font-bold text-emerald-900 jp-text';
+                fb.className = 'quiz-art-fb text-xs font-medium text-emerald-700';
+                fb.textContent = '答對了！';
+              } else {
+                btn.className = 'w-full text-left px-3 py-2 rounded-lg border border-red-300 bg-red-50 text-xs sm:text-sm text-red-800 jp-text';
+                fb.className = 'quiz-art-fb text-xs font-medium text-red-700';
+                fb.textContent = `正確答案是：${item.options[item.answer]}`;
+              }
+            });
+          });
+          qList.appendChild(box);
+        });
+      } else {
+        qWrap.classList.add('hidden');
+      }
+
+      // Grammar tags at bottom of article
+      const gTagsEl = document.getElementById('reader-grammar-tags');
+      const matchedGrammars = state.grammar.filter(g => gIds.includes(g.id) || activeArt.paragraphs.some(p => (g.keywords || []).some(kw => stripRubyMarkup(p).includes(kw))));
+      if (!matchedGrammars.length) {
+        gTagsEl.innerHTML = '<span class="text-xs text-slate-400">尚未連結文法筆記</span>';
+      } else {
+        gTagsEl.innerHTML = matchedGrammars.map(g => `
+          <button type="button" data-jump-gid="${g.id}" class="px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs font-medium transition-colors">
+            <span class="font-bold">${escapeHtml(g.pattern)}</span>
+            <span class="opacity-75 ml-1">(${escapeHtml(g.level)})</span>
+          </button>
+        `).join('');
+        gTagsEl.querySelectorAll('[data-jump-gid]').forEach(b => {
+          b.addEventListener('click', () => {
+            switchTab('grammar');
+            document.getElementById('grammar-search').value = state.grammar.find(x => x.id === b.dataset.jumpGid)?.pattern || '';
+            renderGrammarTab();
+          });
+        });
+      }
+
+      lucide.createIcons();
+    }
+
+    function inspectWord(word, reading, sentence) {
+      const dict = MINI_DICT[word];
+      const existing = state.vocab.find(v => v.word === word);
+
+      document.getElementById('word-inspector-empty').classList.add('hidden');
+      document.getElementById('word-inspector-content').classList.remove('hidden');
+
+      document.getElementById('insp-word').textContent = word;
+      document.getElementById('insp-reading').textContent = existing?.reading || reading || dict?.r || '（請自行補充或點朗讀）';
+      document.getElementById('insp-pos').textContent = existing?.pos || dict?.pos || '詞彙';
+      document.getElementById('insp-meaning').value = existing?.meaning || dict?.m || '';
+      document.getElementById('insp-sentence').textContent = sentence || '';
+
+      state.selectedToken = {
+        word,
+        reading: existing?.reading || reading || dict?.r || '',
+        pos: existing?.pos || dict?.pos || '詞彙',
+        sentence: sentence || ''
+      };
+
+      const saveBtn = document.getElementById('btn-insp-save');
+      if (existing) {
+        saveBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>更新單字庫解釋</span>';
+      } else {
+        saveBtn.innerHTML = '<i data-lucide="bookmark-plus" class="w-4 h-4"></i><span>加入單字複習庫</span>';
+      }
+      lucide.createIcons();
+    }
+
+    // ==================== VOCAB & SRS ====================
+    function getDueVocab() {
+      const today = todayStr();
+      return state.vocab.filter(v => !v.nextReview || v.nextReview <= today);
+    }
+
+    function renderVocabTab() {
+      const dueList = getDueVocab();
+      const masteredCount = state.vocab.filter(v => (v.interval || 0) >= 7).length;
+
+      document.getElementById('vocab-stat-total').textContent = state.vocab.length;
+      document.getElementById('vocab-stat-due').textContent = dueList.length;
+      document.getElementById('vocab-stat-mastered').textContent = masteredCount;
+      document.getElementById('vocab-stat-reviewed').textContent = state.reviewedTodayCount;
+      updateDueBadge();
+
+      document.querySelectorAll('.vocab-mode-btn').forEach(btn => {
+        const active = btn.dataset.vocabMode === state.vocabMode;
+        btn.className = `vocab-mode-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+          active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'
+        }`;
+      });
+
+      document.getElementById('vocab-view-srs').classList.toggle('hidden', state.vocabMode !== 'srs');
+      document.getElementById('vocab-view-quiz').classList.toggle('hidden', state.vocabMode !== 'quiz');
+      document.getElementById('vocab-view-list').classList.toggle('hidden', state.vocabMode !== 'list');
+
+      if (state.vocabMode === 'srs') renderSRSCard();
+      if (state.vocabMode === 'quiz') renderQuizQuestion();
+      if (state.vocabMode === 'list') renderVocabList();
+      lucide.createIcons();
+    }
+
+    function renderSRSCard() {
+      const queue = state.srsPracticeAll ? state.vocab : getDueVocab();
+      const activeEl = document.getElementById('srs-active-card');
+      const emptyEl = document.getElementById('srs-empty-state');
+
+      if (!queue.length) {
+        activeEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        document.getElementById('srs-progress').textContent = '待複習 0 / 0';
+        return;
+      }
+
+      activeEl.classList.remove('hidden');
+      emptyEl.classList.add('hidden');
+
+      if (state.srsIndex >= queue.length) state.srsIndex = 0;
+      const card = queue[state.srsIndex];
+
+      document.getElementById('srs-progress').textContent = `${state.srsPracticeAll ? '全部練習' : '待複習'} ${state.srsIndex + 1} / ${queue.length}`;
+      document.getElementById('srs-pos').textContent = card.pos || '單字';
+      document.getElementById('srs-word').textContent = card.word;
+
+      const showFrontReading = document.getElementById('srs-show-reading-front').checked;
+      const frontReadingEl = document.getElementById('srs-reading-front');
+      frontReadingEl.textContent = card.reading;
+      frontReadingEl.classList.toggle('hidden', !showFrontReading);
+
+      document.getElementById('srs-reading-back').textContent = card.reading;
+      document.getElementById('srs-meaning').textContent = card.meaning;
+      const expBox = document.getElementById('srs-explanation-box');
+      if (card.explanation) {
+        expBox.classList.remove('hidden');
+        document.getElementById('srs-explanation').textContent = card.explanation;
+      } else {
+        expBox.classList.add('hidden');
+      }
+
+      const exBox = document.getElementById('srs-example-box');
+      const exListEl = document.getElementById('srs-examples-list');
+      const exItems = Array.isArray(card.examples) && card.examples.length
+        ? card.examples
+        : (card.example ? [{ ja: card.example, zh: '' }] : []);
+      if (exItems.length) {
+        exBox.classList.remove('hidden');
+        exListEl.innerHTML = exItems.map(ex => `
+          <div class="pt-1 first:pt-0 border-t first:border-t-0 border-[#E7E2D8]/60">
+            <p class="jp-text text-slate-900">${escapeHtml(ex.ja)}</p>
+            ${ex.zh ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHtml(ex.zh)}</p>` : ''}
+          </div>
+        `).join('');
+      } else {
+        exBox.classList.add('hidden');
+      }
+
+      const goodDays = Math.max(3, Math.round((card.interval || 1) * 2.2));
+      const easyDays = Math.max(7, Math.round((card.interval || 2) * 3.2));
+      document.getElementById('srs-good-label').textContent = `${goodDays} 天後`;
+      document.getElementById('srs-easy-label').textContent = `${easyDays} 天後`;
+
+      document.getElementById('srs-back').classList.toggle('hidden', !state.srsRevealed);
+      document.getElementById('srs-reveal-wrap').classList.toggle('hidden', state.srsRevealed);
+      document.getElementById('srs-rating-wrap').classList.toggle('hidden', !state.srsRevealed);
+    }
+
+    function rateCurrentSRS(rating) {
+      const queue = state.srsPracticeAll ? state.vocab : getDueVocab();
+      const card = queue[state.srsIndex];
+      if (!card) return;
+
+      if (rating === 'again') {
+        card.interval = 0;
+        card.reps = 0;
+        card.nextReview = todayStr();
+        state.srsIndex = (state.srsIndex + 1) % queue.length;
+      } else if (rating === 'hard') {
+        card.interval = 1;
+        card.reps = (card.reps || 0) + 1;
+        card.nextReview = addDaysStr(1);
+      } else if (rating === 'good') {
+        const nextInt = Math.max(3, Math.round((card.interval || 1) * 2.2));
+        card.interval = nextInt;
+        card.reps = (card.reps || 0) + 1;
+        card.nextReview = addDaysStr(nextInt);
+      } else if (rating === 'easy') {
+        const nextInt = Math.max(7, Math.round((card.interval || 2) * 3.2));
+        card.interval = nextInt;
+        card.reps = (card.reps || 0) + 1;
+        card.nextReview = addDaysStr(nextInt);
+      }
+
+      if (state.srsPracticeAll && rating !== 'again') {
+        state.srsIndex = (state.srsIndex + 1) % queue.length;
+      } else if (!state.srsPracticeAll && rating !== 'again') {
+        state.srsIndex = 0;
+      }
+
+      state.reviewedTodayCount += 1;
+      state.srsRevealed = false;
+      saveState();
+      renderVocabTab();
+    }
+
+    function renderQuizQuestion() {
+      const optionsEl = document.getElementById('quiz-options');
+      const feedbackEl = document.getElementById('quiz-feedback');
+      feedbackEl.textContent = '';
+
+      if (state.vocab.length < 4) {
+        document.getElementById('quiz-question-word').textContent = '單字不足';
+        document.getElementById('quiz-question-reading').textContent = '請先至少收錄 4 個單字才能進行四選一測驗';
+        optionsEl.innerHTML = '';
+        return;
+      }
+
+      if (!state.quizCurrent) {
+        const shuffled = [...state.vocab].sort(() => Math.random() - 0.5);
+        const target = shuffled[0];
+        const distractors = shuffled.slice(1, 4);
+        const choices = [target, ...distractors].sort(() => Math.random() - 0.5);
+        state.quizCurrent = { target, choices, answered: false };
+      }
+
+      const { target, choices, answered } = state.quizCurrent;
+      document.getElementById('quiz-score-label').textContent = `得分：${state.quizScore} / ${state.quizTotal}`;
+      document.getElementById('quiz-question-word').textContent = target.word;
+      document.getElementById('quiz-question-reading').textContent = target.reading;
+
+      optionsEl.innerHTML = '';
+      choices.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'p-3.5 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] hover:bg-orange-50 text-left text-sm font-medium text-slate-800 transition-colors';
+        btn.textContent = c.meaning;
+        btn.disabled = answered;
+        btn.addEventListener('click', () => {
+          if (state.quizCurrent.answered) return;
+          state.quizCurrent.answered = true;
+          state.quizTotal += 1;
+          const isCorrect = c.id === target.id;
+          if (isCorrect) {
+            state.quizScore += 1;
+            btn.className = 'p-3.5 rounded-xl border border-emerald-400 bg-emerald-50 text-left text-sm font-bold text-emerald-900';
+            feedbackEl.className = 'text-center text-sm font-medium text-emerald-700';
+            feedbackEl.textContent = '答對了！';
+          } else {
+            btn.className = 'p-3.5 rounded-xl border border-red-300 bg-red-50 text-left text-sm font-medium text-red-800';
+            feedbackEl.className = 'text-center text-sm font-medium text-red-700';
+            feedbackEl.textContent = `正確答案是：${target.meaning}`;
+          }
+          document.getElementById('quiz-score-label').textContent = `得分：${state.quizScore} / ${state.quizTotal}`;
+        });
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function renderVocabList() {
+      const q = document.getElementById('vocab-search').value.trim().toLowerCase();
+      const lvl = document.getElementById('vocab-level-filter').value;
+      const cat = document.getElementById('vocab-category-filter').value;
+      const f = document.getElementById('vocab-filter').value;
+      const today = todayStr();
+
+      const items = state.vocab.filter(v => {
+        const matchQ = !q || v.word.toLowerCase().includes(q) || (v.reading || '').toLowerCase().includes(q) || (v.meaning || '').toLowerCase().includes(q) || (v.category || '').toLowerCase().includes(q);
+        const matchL = lvl === 'ALL' || (v.level || 'N3') === lvl;
+        const matchC = cat === 'ALL' || (v.category || '一般詞彙') === cat;
+        const matchF = f === 'ALL' || (f === 'DUE' && (!v.nextReview || v.nextReview <= today)) || (f === 'MASTERED' && (v.interval || 0) >= 7);
+        return matchQ && matchL && matchC && matchF;
+      });
+
+      document.getElementById('vocab-list-count').textContent = `顯示 ${Math.min(state.vocabListLimit, items.length)} / 共 ${items.length} 個符合單字`;
+
+      const listEl = document.getElementById('vocab-table-list');
+      listEl.innerHTML = '';
+      const loadMoreWrap = document.getElementById('vocab-load-more-wrap');
+
+      if (!items.length) {
+        listEl.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400 bg-white rounded-xl border border-[#E7E2D8]">沒有符合條件的單字</div>';
+        loadMoreWrap.classList.add('hidden');
+        return;
+      }
+
+      const visible = items.slice(0, state.vocabListLimit);
+      loadMoreWrap.classList.toggle('hidden', items.length <= state.vocabListLimit);
+
+      visible.forEach(v => {
+        const exItems = Array.isArray(v.examples) && v.examples.length
+          ? v.examples
+          : (v.example ? [{ ja: v.example, zh: '' }] : []);
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl border border-[#E7E2D8] p-4 card-shadow flex flex-col justify-between gap-2.5';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                ${v.level ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">${escapeHtml(v.level)}</span>` : ''}
+                ${v.category ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-teal-50 text-teal-800">${escapeHtml(v.category)}</span>` : ''}
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-lg font-bold text-slate-900 jp-text">${escapeHtml(v.word)}</span>
+                <span class="text-xs text-[#0F766E] font-medium">${escapeHtml(v.reading || '')}</span>
+              </div>
+              <p class="text-sm font-medium text-slate-800 mt-0.5">${escapeHtml(v.meaning)}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-speak="${escapeHtml(v.word)}" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" title="朗讀"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+              <button type="button" data-del-vocab="${v.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50" title="刪除"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+          ${v.explanation ? `<p class="text-xs text-slate-600 bg-amber-50/50 px-2.5 py-1.5 rounded-lg leading-relaxed">${escapeHtml(v.explanation)}</p>` : ''}
+          ${exItems.length ? `<div class="space-y-1.5 bg-[#FAF8F5] px-2.5 py-2 rounded-lg">
+            ${exItems.slice(0, 2).map(ex => `
+              <div>
+                <p class="text-xs text-slate-800 jp-text">${escapeHtml(ex.ja)}</p>
+                ${ex.zh ? `<p class="text-[11px] text-slate-500">${escapeHtml(ex.zh)}</p>` : ''}
+              </div>
+            `).join('')}
+          </div>` : ''}
+          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-100">
+            <span>${escapeHtml(v.pos || '單字')}</span>
+            <span>下次複習：${escapeHtml(v.nextReview || todayStr())}</span>
+          </div>
+        `;
+        card.querySelector('[data-speak]').addEventListener('click', () => speakJapanese(v.word));
+        card.querySelector('[data-del-vocab]').addEventListener('click', () => {
+          state.vocab = state.vocab.filter(item => item.id !== v.id);
+          saveState();
+          renderVocabTab();
+          renderReaderTab();
+          showToast('已刪除單字');
+        });
+        listEl.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function renderCultureTab() {
+      document.querySelectorAll('.ctype-btn').forEach(btn => {
+        const active = btn.dataset.ctype === state.cultureTypeFilter;
+        btn.className = `ctype-btn px-3.5 py-2 rounded-xl text-xs font-medium border transition-colors ${
+          active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-[#E7E2D8] hover:bg-slate-50'
+        }`;
+      });
+
+      const items = state.culture.filter(c => state.cultureTypeFilter === 'ALL' || c.type === state.cultureTypeFilter);
+      const grid = document.getElementById('culture-grid');
+      grid.innerHTML = '';
+
+      if (!items.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-10 text-sm text-slate-400 bg-white rounded-xl border border-[#E7E2D8]">此分類尚無內容</div>';
+        return;
+      }
+
+      const typeLabel = {
+        article: { text: '日文文章・附中文翻譯', cls: 'bg-teal-50 text-teal-800' },
+        youtube_jp: { text: '日本 YouTube', cls: 'bg-red-50 text-red-700' },
+        youtube_tw: { text: '台灣人介紹日本 YT', cls: 'bg-orange-50 text-[#C2410C]' }
+      };
+
+      items.forEach(item => {
+        const badge = typeLabel[item.type] || typeLabel.article;
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl border border-[#E7E2D8] p-5 card-shadow flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${badge.cls}">${badge.text}</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-speak-cul="${escapeHtml(item.jp)}" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" title="朗讀日文"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+                <button type="button" data-del-cul="${item.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50" title="刪除"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500">${escapeHtml(item.source)}</p>
+              <h3 class="text-base font-bold text-slate-900 mt-0.5 leading-snug">${escapeHtml(item.title)}</h3>
+            </div>
+            <div class="bg-[#FAF8F5] rounded-lg p-3 border border-[#E7E2D8] space-y-2">
+              <p class="text-sm text-slate-800 jp-text leading-relaxed">${escapeHtml(item.jp)}</p>
+              <p class="text-xs text-slate-600 pt-2 border-t border-[#E7E2D8] leading-relaxed"><strong>中文翻譯／說明：</strong>${escapeHtml(item.zh)}</p>
+            </div>
+          </div>
+          ${item.url ? `<div class="pt-1">
+            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] hover:underline">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>開啟原始文章／觀看影片</span>
+            </a>
+          </div>` : ''}
+        `;
+        card.querySelector('[data-speak-cul]').addEventListener('click', () => speakJapanese(item.jp));
+        card.querySelector('[data-del-cul]').addEventListener('click', () => {
+          state.culture = state.culture.filter(x => x.id !== item.id);
+          saveState();
+          renderCultureTab();
+          showToast('已刪除該項目');
+        });
+        grid.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    // ==================== GRAMMAR TAB ====================
+    function renderGrammarTab() {
+      const q = document.getElementById('grammar-search').value.trim().toLowerCase();
+      document.querySelectorAll('.glevel-btn').forEach(btn => {
+        const active = btn.dataset.glevel === state.grammarLevelFilter;
+        btn.className = `glevel-btn px-3 py-2 rounded-xl text-xs font-medium border transition-colors ${
+          active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-[#E7E2D8] hover:bg-slate-50'
+        }`;
+      });
+
+      const items = state.grammar.filter(g => {
+        const matchL = state.grammarLevelFilter === 'ALL' || g.level === state.grammarLevelFilter;
+        const matchQ = !q || g.pattern.toLowerCase().includes(q) || g.meaning.toLowerCase().includes(q) || g.example.toLowerCase().includes(q);
+        return matchL && matchQ;
+      });
+
+      const grid = document.getElementById('grammar-grid');
+      grid.innerHTML = '';
+      if (!items.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-10 text-sm text-slate-400 bg-white rounded-xl border border-[#E7E2D8]">找不到符合的文法筆記</div>';
+        return;
+      }
+
+      items.forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl border border-[#E7E2D8] p-5 card-shadow space-y-3';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 mr-1.5">${escapeHtml(g.level)}</span>
+              <h3 class="inline text-lg font-bold text-slate-900 jp-text">${escapeHtml(g.pattern)}</h3>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-toggle-g="${g.id}" class="px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+                g.mastered ? 'bg-teal-50 border-teal-200 text-teal-800' : 'bg-white border-[#E7E2D8] text-slate-500 hover:bg-slate-50'
+              }">${g.mastered ? '✓ 已掌握' : '學習中'}</button>
+              <button type="button" data-del-g="${g.id}" class="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50" title="刪除"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+          <div class="text-xs font-mono bg-[#FAF8F5] text-slate-700 px-3 py-1.5 rounded-lg border border-[#E7E2D8]">
+            接續：${escapeHtml(g.conn)}
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(g.meaning)}</p>
+          ${g.compare ? `<p class="text-xs text-[#C2410C] bg-orange-50/70 px-3 py-2 rounded-lg"><strong>比較：</strong>${escapeHtml(g.compare)}</p>` : ''}
+          <div class="pt-2 border-t border-slate-100 flex items-start justify-between gap-2">
+            <p class="text-sm text-slate-800 jp-text leading-relaxed">${escapeHtml(g.example)}</p>
+            <button type="button" data-speak-g="${escapeHtml(g.example)}" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 shrink-0" title="朗讀例句"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+          </div>
+        `;
+        card.querySelector('[data-toggle-g]').addEventListener('click', () => {
+          g.mastered = !g.mastered;
+          saveState();
+          renderGrammarTab();
+        });
+        card.querySelector('[data-del-g]').addEventListener('click', () => {
+          state.grammar = state.grammar.filter(item => item.id !== g.id);
+          saveState();
+          renderGrammarTab();
+          showToast('已刪除文法筆記');
+        });
+        card.querySelector('[data-speak-g]').addEventListener('click', () => speakJapanese(g.example));
+        grid.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    // ==================== STATS TAB ====================
+    function renderStatsTab() {
+      const readArts = state.articles.filter(a => a.read).length;
+      const masteredVocab = state.vocab.filter(v => (v.interval || 0) >= 7).length;
+      const ratio = state.vocab.length ? Math.round((masteredVocab / state.vocab.length) * 100) : 0;
+      const masteredGram = state.grammar.filter(g => g.mastered).length;
+
+      document.getElementById('stat-articles-read').textContent = `${readArts} / ${state.articles.length}`;
+      document.getElementById('stat-vocab-ratio').textContent = `${ratio}%`;
+      document.getElementById('stat-grammar-mastered').textContent = `${masteredGram} / ${state.grammar.length}`;
+    }
+
+    // ==================== MODALS & CONFIRMATION ====================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeAllModals() {
+      document.querySelectorAll('[id^="modal-"]').forEach(m => m.classList.add('hidden'));
+    }
+
+    let confirmCallback = null;
+    function showConfirm(title, msg, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      confirmCallback = onConfirm;
+      openModal('modal-confirm');
+    }
+
+    // ==================== INIT & EVENT LISTENERS ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateDueBadge();
+      switchTab('reader');
+      renderReaderTab();
+
+      // Nav tabs
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Reader events
+      document.getElementById('article-level-filter').addEventListener('change', renderReaderTab);
+      document.getElementById('btn-toggle-furigana').addEventListener('click', () => {
+        state.showFurigana = !state.showFurigana;
+        saveState();
+        renderReaderTab();
+      });
+      document.getElementById('btn-toggle-grammar-hl').addEventListener('click', () => {
+        state.showGrammarHL = !state.showGrammarHL;
+        saveState();
+        renderReaderTab();
+      });
+      document.getElementById('btn-speak-article').addEventListener('click', () => {
+        const art = state.articles.find(a => a.id === state.activeArticleId);
+        if (!art) return;
+        const speed = document.getElementById('tts-speed').value;
+        speakJapanese(art.title + '。' + art.paragraphs.join(' '), speed);
+      });
+      document.getElementById('btn-mark-read').addEventListener('click', () => {
+        const art = state.articles.find(a => a.id === state.activeArticleId);
+        if (!art) return;
+        art.read = !art.read;
+        saveState();
+        renderReaderTab();
+      });
+      document.getElementById('btn-delete-article').addEventListener('click', () => {
+        if (state.articles.length <= 1) {
+          showToast('至少保留一篇文章');
+          return;
+        }
+        const art = state.articles.find(a => a.id === state.activeArticleId);
+        showConfirm('刪除文章', `確定要刪除「${art?.title}」嗎？`, () => {
+          state.articles = state.articles.filter(a => a.id !== state.activeArticleId);
+          state.activeArticleId = state.articles[0]?.id || null;
+          saveState();
+          renderReaderTab();
+          showToast('已刪除文章');
+        });
+      });
+
+      // Event delegation for clicking words or grammar highlights inside reader-body
+      document.getElementById('reader-body').addEventListener('click', (e) => {
+        const gramEl = e.target.closest('.grammar-highlight');
+        if (gramEl && state.showGrammarHL) {
+          const g = state.grammar.find(x => x.id === gramEl.dataset.gid);
+          if (g) {
+            showToast(`文法 ${g.pattern}：${g.meaning}`);
+          }
+          return;
+        }
+        const tok = e.target.closest('.word-token');
+        if (tok) {
+          document.querySelectorAll('.word-token.is-selected').forEach(el => el.classList.remove('is-selected'));
+          tok.classList.add('is-selected');
+          inspectWord(tok.dataset.word, tok.dataset.reading, tok.dataset.sentence);
+        }
+      });
+
+      document.getElementById('btn-insp-speak').addEventListener('click', () => {
+        if (state.selectedToken?.word) speakJapanese(state.selectedToken.word);
+      });
+      document.getElementById('btn-insp-save').addEventListener('click', () => {
+        if (!state.selectedToken) return;
+        const meaning = document.getElementById('insp-meaning').value.trim();
+        if (!meaning) {
+          showToast('請輸入中文解釋再儲存');
+          document.getElementById('insp-meaning').focus();
+          return;
+        }
+        const existing = state.vocab.find(v => v.word === state.selectedToken.word);
+        if (existing) {
+          existing.meaning = meaning;
+          if (!existing.example && state.selectedToken.sentence) existing.example = state.selectedToken.sentence;
+          showToast(`已更新「${existing.word}」`);
+        } else {
+          state.vocab.unshift({
+            id: 'v-' + Date.now(),
+            word: state.selectedToken.word,
+            reading: state.selectedToken.reading || state.selectedToken.word,
+            pos: state.selectedToken.pos || '單字',
+            meaning,
+            example: state.selectedToken.sentence,
+            interval: 0,
+            nextReview: todayStr(),
+            reps: 0
+          });
+          showToast(`已將「${state.selectedToken.word}」加入單字庫`);
+        }
+        saveState();
+        updateDueBadge();
+        renderReaderTab();
+      });
+
+      // Vocab mode switching & SRS controls
+      document.querySelectorAll('.vocab-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.vocabMode = btn.dataset.vocabMode;
+          renderVocabTab();
+        });
+      });
+      document.getElementById('srs-show-reading-front').addEventListener('change', renderSRSCard);
+      document.getElementById('btn-srs-reveal').addEventListener('click', () => {
+        state.srsRevealed = true;
+        renderSRSCard();
+      });
+      document.querySelectorAll('.srs-rate-btn').forEach(btn => {
+        btn.addEventListener('click', () => rateCurrentSRS(btn.dataset.rate));
+      });
+      document.getElementById('btn-srs-speak').addEventListener('click', () => {
+        const w = document.getElementById('srs-word').textContent;
+        if (w) speakJapanese(w);
+      });
+      document.getElementById('btn-srs-speak-example').addEventListener('click', () => {
+        const firstP = document.querySelector('#srs-examples-list .jp-text');
+        if (firstP && firstP.textContent) speakJapanese(firstP.textContent);
+      });
+      document.getElementById('btn-srs-practice-all').addEventListener('click', () => {
+        state.srsPracticeAll = true;
+        state.srsIndex = 0;
+        state.srsRevealed = false;
+        renderSRSCard();
+      });
+
+      // Quiz controls
+      document.getElementById('btn-quiz-next').addEventListener('click', () => {
+        state.quizCurrent = null;
+        renderQuizQuestion();
+      });
+      document.getElementById('btn-quiz-speak').addEventListener('click', () => {
+        if (state.quizCurrent?.target) speakJapanese(state.quizCurrent.target.word);
+      });
+
+      // Vocab search, filters, pagination & OpenJLPT 4,000+ loader
+      ['vocab-search', 'vocab-level-filter', 'vocab-category-filter', 'vocab-filter'].forEach(id => {
+        const ev = id === 'vocab-search' ? 'input' : 'change';
+        document.getElementById(id).addEventListener(ev, () => {
+          state.vocabListLimit = 40;
+          renderVocabList();
+        });
+      });
+      document.getElementById('btn-vocab-load-more').addEventListener('click', () => {
+        state.vocabListLimit += 40;
+        renderVocabList();
+      });
+
+      function mapPosToCategory(posArr) {
+        const p = Array.isArray(posArr) ? posArr.join(',') : String(posArr || '');
+        if (p.includes('v')) return '動作表現';
+        if (p.includes('adj')) return '情緒與狀態';
+        if (p.includes('n-t') || p.includes('adv')) return '自然與時間';
+        return '一般詞彙';
+      }
+
+      document.getElementById('btn-load-openjlpt').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-load-openjlpt');
+        btn.disabled = true;
+        btn.querySelector('span').textContent = '載入中 (N5–N2)...';
+        try {
+          const levels = ['n5', 'n4', 'n3', 'n2'];
+          const results = await Promise.all(
+            levels.map(lv => fetch(`https://cdn.jsdelivr.net/gh/evanclan/OpenJLPT@main/data/json/vocab/${lv}.json`).then(r => {
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              return r.json();
+            }))
+          );
+          const existingWords = new Set(state.vocab.map(v => v.word));
+          let added = 0;
+          results.forEach((arr, idx) => {
+            const lvLabel = levels[idx].toUpperCase();
+            if (!Array.isArray(arr)) return;
+            arr.forEach(entry => {
+              if (!entry.word || existingWords.has(entry.word)) return;
+              existingWords.add(entry.word);
+              const exs = Array.isArray(entry.examples) ? entry.examples.slice(0, 2).map(ex => ({
+                ja: ex.ja || '',
+                zh: ex.en ? `(英) ${ex.en}` : ''
+              })) : [];
+              state.vocab.push({
+                id: 'oj-' + (entry.id || (lvLabel + '-' + added)),
+                word: entry.word,
+                reading: entry.reading || '',
+                pos: Array.isArray(entry.pos) ? entry.pos.join(', ') : (entry.pos || '詞彙'),
+                level: entry.level || lvLabel,
+                category: mapPosToCategory(entry.pos),
+                meaning: Array.isArray(entry.meanings) ? entry.meanings.join('; ') : (entry.meanings || ''),
+                explanation: `收錄自 OpenJLPT (${lvLabel}) 詞彙庫`,
+                examples: exs,
+                interval: 0,
+                nextReview: todayStr(),
+                reps: 0
+              });
+              added += 1;
+            });
+          });
+          saveState();
+          renderVocabTab();
+          showToast(`成功匯入 ${added} 個日檢單字！目前總計 ${state.vocab.length} 字`);
+          btn.querySelector('span').textContent = `已載入 (${state.vocab.length} 字)`;
+        } catch (err) {
+          showToast('載入雲端字庫失敗，請檢查網路連線');
+          btn.querySelector('span').textContent = '載入 4,000+ 字庫';
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Culture & Trends filter & modal
+      document.querySelectorAll('.ctype-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.cultureTypeFilter = btn.dataset.ctype;
+          renderCultureTab();
+        });
+      });
+      document.getElementById('btn-open-add-culture').addEventListener('click', () => openModal('modal-add-culture'));
+      document.getElementById('form-add-culture').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.culture.unshift({
+          id: 'cul-' + Date.now(),
+          type: document.getElementById('new-cul-type').value,
+          source: document.getElementById('new-cul-source').value.trim(),
+          title: document.getElementById('new-cul-title').value.trim(),
+          url: document.getElementById('new-cul-url').value.trim(),
+          jp: document.getElementById('new-cul-jp').value.trim(),
+          zh: document.getElementById('new-cul-zh').value.trim()
+        });
+        saveState();
+        closeAllModals();
+        e.target.reset();
+        renderCultureTab();
+        showToast('已收錄文化／YouTube 資源！');
+      });
+
+      // Grammar search & filter
+      document.getElementById('grammar-search').addEventListener('input', renderGrammarTab);
+      document.querySelectorAll('.glevel-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.grammarLevelFilter = btn.dataset.glevel;
+          renderGrammarTab();
+        });
+      });
+
+      // Modals open/close
+      document.getElementById('btn-open-add-article').addEventListener('click', () => openModal('modal-add-article'));
+      document.getElementById('btn-open-add-vocab').addEventListener('click', () => openModal('modal-add-vocab'));
+      document.getElementById('btn-open-add-grammar').addEventListener('click', () => openModal('modal-add-grammar'));
+      document.querySelectorAll('.modal-close').forEach(b => b.addEventListener('click', closeAllModals));
+      document.getElementById('btn-confirm-cancel').addEventListener('click', closeAllModals);
+      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        closeAllModals();
+        if (confirmCallback) confirmCallback();
+      });
+
+      // Forms
+      document.getElementById('form-add-article').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('new-art-title').value.trim();
+        const source = document.getElementById('new-art-source').value.trim() || '自訂文章';
+        const level = document.getElementById('new-art-level').value;
+        const body = document.getElementById('new-art-body').value.trim();
+        const paragraphs = body.split(/\n+/).map(s => s.trim()).filter(Boolean);
+        const newArt = {
+          id: 'art-' + Date.now(),
+          title,
+          source,
+          level,
+          date: todayStr(),
+          read: false,
+          grammarIds: [],
+          paragraphs
+        };
+        state.articles.unshift(newArt);
+        state.activeArticleId = newArt.id;
+        saveState();
+        closeAllModals();
+        e.target.reset();
+        renderReaderTab();
+        showToast('已收錄新文章！');
+      });
+
+      document.getElementById('form-add-vocab').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const word = document.getElementById('new-voc-word').value.trim();
+        const reading = document.getElementById('new-voc-reading').value.trim();
+        const pos = document.getElementById('new-voc-pos').value;
+        const meaning = document.getElementById('new-voc-meaning').value.trim();
+        const example = document.getElementById('new-voc-example').value.trim();
+        state.vocab.unshift({
+          id: 'v-' + Date.now(),
+          word, reading, pos, meaning, example,
+          interval: 0, nextReview: todayStr(), reps: 0
+        });
+        saveState();
+        closeAllModals();
+        e.target.reset();
+        renderVocabTab();
+        showToast(`已新增單字「${word}」`);
+      });
+
+      document.getElementById('form-add-grammar').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pattern = document.getElementById('new-gram-pattern').value.trim();
+        const level = document.getElementById('new-gram-level').value;
+        const conn = document.getElementById('new-gram-conn').value.trim();
+        const meaning = document.getElementById('new-gram-meaning').value.trim();
+        const compare = document.getElementById('new-gram-compare').value.trim();
+        const example = document.getElementById('new-gram-example').value.trim();
+        const kw = pattern.replace(/^〜/, '');
+        state.grammar.unshift({
+          id: 'gram-' + Date.now(),
+          pattern, level, conn, meaning, compare, example,
+          keywords: kw ? [kw] : [],
+          mastered: false
+        });
+        saveState();
+        closeAllModals();
+        e.target.reset();
+        renderGrammarTab();
+        showToast(`已新增文法「${pattern}」`);
+      });
+
+      // Backup & Restore
+      document.getElementById('btn-export-data').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({
+          articles: state.articles,
+          vocab: state.vocab,
+          grammar: state.grammar
+        }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `kotobacho-backup-${todayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已匯出 JSON 備份');
+      });
+
+      document.getElementById('input-import-data').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (Array.isArray(data.articles)) state.articles = data.articles;
+            if (Array.isArray(data.vocab)) state.vocab = data.vocab;
+            if (Array.isArray(data.grammar)) state.grammar = data.grammar;
+            state.activeArticleId = state.articles[0]?.id || null;
+            saveState();
+            updateDueBadge();
+            renderReaderTab();
+            renderStatsTab();
+            showToast('資料還原成功！');
+          } catch (err) {
+            showToast('檔案格式錯誤，無法匯入');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Cloud Sync (GitHub Gist)
+      const CLOUD_CFG_KEY = 'kotobacho_cloud_cfg_v1';
+      function loadCloudCfg() {
+        try {
+          return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
+        } catch (e) {
+          return {};
+        }
+      }
+      function saveCloudCfg(cfg) {
+        try {
+          localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
+        } catch (e) {}
+      }
+      function updateCloudBadge(text, ok) {
+        const el = document.getElementById('cloud-sync-status');
+        if (!el) return;
+        el.textContent = text;
+        el.className = ok
+          ? 'text-xs font-medium px-2.5 py-1 rounded-full bg-teal-50 text-teal-800'
+          : 'text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+      }
+
+      const initCfg = loadCloudCfg();
+      document.getElementById('cloud-gist-token').value = initCfg.token || '';
+      document.getElementById('cloud-gist-id').value = initCfg.gistId || '';
+      document.getElementById('cloud-auto-sync').checked = !!initCfg.autoSync;
+      if (initCfg.token && initCfg.gistId) {
+        updateCloudBadge('已連結 Gist', true);
+      }
+
+      function persistCloudInputs() {
+        const cfg = {
+          token: document.getElementById('cloud-gist-token').value.trim(),
+          gistId: document.getElementById('cloud-gist-id').value.trim(),
+          autoSync: document.getElementById('cloud-auto-sync').checked
+        };
+        saveCloudCfg(cfg);
+        return cfg;
+      }
+
+      ['cloud-gist-token', 'cloud-gist-id', 'cloud-auto-sync'].forEach(id => {
+        document.getElementById(id).addEventListener('change', persistCloudInputs);
+      });
+
+      async function pushToCloud(silent = false) {
+        const cfg = persistCloudInputs();
+        if (!cfg.token) {
+          if (!silent) showToast('請先輸入 GitHub Token');
+          return;
+        }
+        const payload = {
+          description: 'ことば帖 個人日文學習同步資料',
+          public: false,
+          files: {
+            'kotobacho-data.json': {
+              content: JSON.stringify({
+                articles: state.articles,
+                vocab: state.vocab,
+                grammar: state.grammar,
+                updatedAt: new Date().toISOString()
+              }, null, 2)
+            }
+          }
+        };
+        try {
+          updateCloudBadge('同步中...', true);
+          const url = cfg.gistId
+            ? `https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`
+            : 'https://api.github.com/gists';
+          const method = cfg.gistId ? 'PATCH' : 'POST';
+          const res = await fetch(url, {
+            method,
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Authorization': `Bearer ${cfg.token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data.id && data.id !== cfg.gistId) {
+            document.getElementById('cloud-gist-id').value = data.id;
+            persistCloudInputs();
+          }
+          updateCloudBadge('已同步 ' + new Date().toTimeString().slice(0, 5), true);
+          if (!silent) showToast('已成功上傳到雲端 Gist！');
+        } catch (err) {
+          updateCloudBadge('同步失敗', false);
+          if (!silent) showToast('雲端上傳失敗，請確認 Token 或網路連線');
+        }
+      }
+
+      async function pullFromCloud() {
+        const cfg = persistCloudInputs();
+        if (!cfg.token || !cfg.gistId) {
+          showToast('請輸入 GitHub Token 與 Gist ID');
+          return;
+        }
+        try {
+          updateCloudBadge('拉取中...', true);
+          const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Authorization': `Bearer ${cfg.token}`
+            }
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const fileContent = data.files && data.files['kotobacho-data.json'] && data.files['kotobacho-data.json'].content;
+          if (!fileContent) throw new Error('No data file');
+          const parsed = JSON.parse(fileContent);
+          if (Array.isArray(parsed.articles)) state.articles = parsed.articles;
+          if (Array.isArray(parsed.vocab)) state.vocab = parsed.vocab;
+          if (Array.isArray(parsed.grammar)) state.grammar = parsed.grammar;
+          state.activeArticleId = state.articles[0]?.id || null;
+          saveState();
+          updateDueBadge();
+          renderReaderTab();
+          renderStatsTab();
+          updateCloudBadge('已從雲端更新', true);
+          showToast('已成功從雲端同步最新資料！');
+        } catch (err) {
+          updateCloudBadge('拉取失敗', false);
+          showToast('從雲端拉取失敗，請確認 Token 與 Gist ID');
+        }
+      }
+
+      document.getElementById('btn-cloud-push').addEventListener('click', () => pushToCloud(false));
+      document.getElementById('btn-cloud-pull').addEventListener('click', pullFromCloud);
+
+      // Google Drive (Apps Script) Sync
+      const GAS_CFG_KEY = 'kotobacho_gas_cfg_v1';
+      function loadGasCfg() {
+        try {
+          return JSON.parse(localStorage.getItem(GAS_CFG_KEY) || '{}');
+        } catch (e) {
+          return {};
+        }
+      }
+      function saveGasCfg(cfg) {
+        try {
+          localStorage.setItem(GAS_CFG_KEY, JSON.stringify(cfg));
+        } catch (e) {}
+      }
+      function updateGasBadge(text, ok) {
+        const el = document.getElementById('gas-sync-status');
+        if (!el) return;
+        el.textContent = text;
+        el.className = ok
+          ? 'text-xs font-medium px-2.5 py-1 rounded-full bg-orange-50 text-[#C2410C]'
+          : 'text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+      }
+
+      const initGas = loadGasCfg();
+      document.getElementById('gas-sync-url').value = initGas.url || '';
+      document.getElementById('gas-auto-sync').checked = !!initGas.autoSync;
+      if (initGas.url) updateGasBadge('已連結 Drive', true);
+
+      function persistGasInputs() {
+        const cfg = {
+          url: document.getElementById('gas-sync-url').value.trim(),
+          autoSync: document.getElementById('gas-auto-sync').checked
+        };
+        saveGasCfg(cfg);
+        return cfg;
+      }
+
+      ['gas-sync-url', 'gas-auto-sync'].forEach(id => {
+        document.getElementById(id).addEventListener('change', persistGasInputs);
+      });
+
+      async function pushToGoogleDrive(silent = false) {
+        const cfg = persistGasInputs();
+        if (!cfg.url) {
+          if (!silent) showToast('請先輸入 Google Apps Script 網址');
+          return;
+        }
+        try {
+          updateGasBadge('同步中...', true);
+          const res = await fetch(cfg.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              articles: state.articles,
+              vocab: state.vocab,
+              grammar: state.grammar,
+              updatedAt: new Date().toISOString()
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          updateGasBadge('已同步 ' + new Date().toTimeString().slice(0, 5), true);
+          if (!silent) showToast('已成功上傳到 Google 雲端硬碟！');
+        } catch (err) {
+          updateGasBadge('同步失敗', false);
+          if (!silent) showToast('Google 雲端上傳失敗，請確認網址與部署權限');
+        }
+      }
+
+      async function pullFromGoogleDrive() {
+        const cfg = persistGasInputs();
+        if (!cfg.url) {
+          showToast('請先輸入 Google Apps Script 網址');
+          return;
+        }
+        try {
+          updateGasBadge('拉取中...', true);
+          const res = await fetch(cfg.url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const parsed = await res.json();
+          if (Array.isArray(parsed.articles)) state.articles = parsed.articles;
+          if (Array.isArray(parsed.vocab)) state.vocab = parsed.vocab;
+          if (Array.isArray(parsed.grammar)) state.grammar = parsed.grammar;
+          state.activeArticleId = state.articles[0]?.id || null;
+          saveState();
+          updateDueBadge();
+          renderReaderTab();
+          renderStatsTab();
+          updateGasBadge('已從雲端更新', true);
+          showToast('已從 Google 雲端硬碟還原最新紀錄！');
+        } catch (err) {
+          updateGasBadge('拉取失敗', false);
+          showToast('拉取失敗，請確認網址或雲端是否已有備份');
+        }
+      }
+
+      document.getElementById('btn-gas-push').addEventListener('click', () => pushToGoogleDrive(false));
+      document.getElementById('btn-gas-pull').addEventListener('click', pullFromGoogleDrive);
+      document.getElementById('btn-copy-gas-code').addEventListener('click', () => {
+        const code = document.getElementById('gas-code-snippet').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(() => showToast('已複製 Apps Script 程式碼')).catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('已複製 Apps Script 程式碼');
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = code;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('已複製 Apps Script 程式碼');
+        }
+      });
+
+      const origSaveState = saveState;
+      saveState = function() {
+        origSaveState();
+        const cfg = loadCloudCfg();
+        if (cfg.autoSync && cfg.token && cfg.gistId) {
+          clearTimeout(window._autoSyncTimer);
+          window._autoSyncTimer = setTimeout(() => pushToCloud(true), 1200);
+        }
+        const gasCfg = loadGasCfg();
+        if (gasCfg.autoSync && gasCfg.url) {
+          clearTimeout(window._gasAutoSyncTimer);
+          window._gasAutoSyncTimer = setTimeout(() => pushToGoogleDrive(true), 1200);
+        }
+      };
+
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        showConfirm('重設資料', '這會清除你新增的文章與單字進度，並恢復成預設範例，確定要繼續嗎？', () => {
+          state.articles = structuredClone(DEFAULT_ARTICLES);
+          state.vocab = structuredClone(DEFAULT_VOCAB);
+          state.grammar = structuredClone(DEFAULT_GRAMMAR);
+          state.activeArticleId = state.articles[0].id;
+          state.reviewedTodayCount = 0;
+          saveState();
+          updateDueBadge();
+          renderReaderTab();
+          renderStatsTab();
+          showToast('已恢復預設範例資料');
+        });
+      });
+    });
+  </script>
+</body>
+</html>
