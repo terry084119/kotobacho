@@ -105,6 +105,10 @@
       </div>
 
       <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto" aria-label="主導覽">
+        <button type="button" data-tab="home" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span>首頁</span>
+        </button>
         <button type="button" data-tab="reader" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
           <i data-lucide="book-open" class="w-4 h-4"></i>
           <span>文章閱讀</span>
@@ -134,8 +138,171 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
 
+    <!-- ==================== TAB 0: HOME DASHBOARD ==================== -->
+    <section id="tab-home" class="tab-panel space-y-6">
+      <!-- Top Hero + Review Reminder Banner -->
+      <div class="bg-white rounded-2xl border border-[#E7E2D8] p-5 sm:p-6 card-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 text-xs font-semibold text-[#C2410C] bg-orange-50 px-2.5 py-1 rounded-full">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>今日學習儀表板</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">歡迎回來！今天也要輕鬆累積語感</h2>
+          <p id="home-reminder-text" class="text-sm text-slate-600">正在載入今日複習提醒...</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div class="px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E7E2D8] text-center">
+            <div class="text-[11px] text-slate-500">待複習單字</div>
+            <div id="home-due-count" class="text-lg font-bold text-[#C2410C]">0</div>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E7E2D8] text-center">
+            <div class="text-[11px] text-slate-500">已讀文章</div>
+            <div id="home-read-count" class="text-lg font-bold text-slate-900">0</div>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E7E2D8] text-center">
+            <div class="text-[11px] text-slate-500">已掌握文法</div>
+            <div id="home-grammar-count" class="text-lg font-bold text-[#0F766E]">0</div>
+          </div>
+          <button type="button" id="btn-home-start-review" class="px-4 py-3 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors shadow-sm">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>開始今日複習</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. Seasonal & Current Events Spotlight -->
+      <div id="seasonal-spotlight" class="bg-gradient-to-br from-white to-[#FFF7ED] rounded-2xl border border-[#E7E2D8] p-5 card-shadow space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#C2410C] text-white">12月・師走特集</span>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">時節與時事焦點：年末行事・忘年会與冬季文化</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="https://www.sigure.tw/learn-japanese/grammar/n3/" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-[#0F766E] hover:underline hidden sm:inline-flex items-center gap-1">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>參考：時雨の町 N3 專區</span>
+            </a>
+            <button type="button" id="btn-toggle-seasonal" class="text-xs px-2.5 py-1 rounded-lg border border-[#E7E2D8] bg-white hover:bg-slate-50 text-slate-600">收合</button>
+          </div>
+        </div>
+        <div id="seasonal-body" class="space-y-3">
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            日本稱 12 月為「<strong class="text-slate-900">師走（しわす）</strong>」，象徵連平時穩重的僧侶也忙著奔走。本月日本街頭充滿冬季點燈（イルミネーション），職場與校園則迎來「忘年会」與「大掃除」，準備迎接新年。點擊下方卡片可發音或一鍵存進單字庫：
+          </p>
+          <div id="seasonal-vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- 2. Featured Article + Daily Grammar/Vocab + Idiom/Culture Trivia -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Today's Featured Article -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E7E2D8] p-5 card-shadow flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#C2410C] flex items-center gap-1.5">
+                <i data-lucide="newspaper" class="w-4 h-4"></i>
+                <span>今日選文</span>
+              </span>
+              <span id="home-art-level" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">N3</span>
+            </div>
+            <p id="home-art-source" class="text-xs text-slate-500"></p>
+            <h3 id="home-art-title" class="text-lg font-bold text-slate-900 jp-text leading-snug"></h3>
+            <p id="home-art-preview" class="text-sm text-slate-600 jp-text leading-relaxed line-clamp-3"></p>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+            <button type="button" id="btn-home-next-art" class="text-xs text-slate-500 hover:text-slate-800">換一篇選文</button>
+            <button type="button" id="btn-home-read-art" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors">
+              <span>立即閱讀全文</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Today's Grammar & Vocab -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-[#E7E2D8] p-5 card-shadow flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#0F766E] flex items-center gap-1.5">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+                <span>今日文法／單字</span>
+              </span>
+              <button type="button" id="btn-home-refresh-gv" class="text-xs text-slate-500 hover:text-[#0F766E]">換一組 ↻</button>
+            </div>
+            <!-- Daily Grammar Mini Card -->
+            <div class="bg-[#FAF8F5] rounded-xl p-3 border border-[#E7E2D8] space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span id="home-gram-pattern" class="text-sm font-bold text-slate-900 jp-text"></span>
+                <span id="home-gram-level" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800"></span>
+              </div>
+              <p id="home-gram-meaning" class="text-xs text-slate-600 line-clamp-2"></p>
+              <p id="home-gram-example" class="text-xs text-slate-800 jp-text pt-1 border-t border-[#E7E2D8]/70"></p>
+            </div>
+            <!-- Daily Vocab Mini Card -->
+            <div class="bg-[#FAF8F5] rounded-xl p-3 border border-[#E7E2D8] space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span id="home-voc-word" class="text-sm font-bold text-slate-900 jp-text"></span>
+                  <span id="home-voc-reading" class="text-xs text-[#0F766E] ml-1.5"></span>
+                </div>
+                <button type="button" id="btn-home-speak-voc" class="p-1 rounded text-slate-500 hover:bg-white" title="朗讀"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+              <p id="home-voc-meaning" class="text-xs font-medium text-slate-800"></p>
+              <p id="home-voc-example" class="text-xs text-slate-600 jp-text line-clamp-1"></p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs pt-1">
+            <button type="button" id="btn-home-go-grammar" class="text-[#0F766E] font-medium hover:underline">看全部文法 →</button>
+            <button type="button" id="btn-home-go-vocab" class="text-[#C2410C] font-medium hover:underline">去單字練習 →</button>
+          </div>
+        </div>
+
+        <!-- Daily Idiom & Culture Trivia -->
+        <div class="lg:col-span-3 bg-white rounded-2xl border border-[#E7E2D8] p-5 card-shadow flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
+                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                <span>慣用語・小知識</span>
+              </span>
+              <button type="button" id="btn-home-speak-trivia" class="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="朗讀"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <span id="home-trivia-tag" class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200"></span>
+            <h3 id="home-trivia-title" class="text-lg font-bold text-slate-900 jp-text leading-snug"></h3>
+            <p id="home-trivia-reading" class="text-xs text-[#0F766E] font-medium"></p>
+            <p id="home-trivia-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+          </div>
+          <button type="button" id="btn-home-next-trivia" class="w-full py-2 rounded-lg border border-[#E7E2D8] hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors">
+            看下一則小知識 ↻
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Japanese Music & Drama/Anime Zone -->
+      <div class="bg-white rounded-2xl border border-[#E7E2D8] p-5 sm:p-6 card-shadow space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="music" class="w-5 h-5 text-[#C2410C]"></i>
+              <span>日文歌・影劇專區</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">從熱門日文歌歌詞與經典日劇／動畫台詞中記住道地口語與單字</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-mfilter="ALL" class="mfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors">全部</button>
+            <button type="button" data-mfilter="song" class="mfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors">日文歌</button>
+            <button type="button" data-mfilter="drama" class="mfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors">日劇・動畫</button>
+            <button type="button" id="btn-open-add-media" class="px-3 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-medium inline-flex items-center gap-1 transition-colors">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>新增歌劇筆記</span>
+            </button>
+          </div>
+        </div>
+        <div id="home-media-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+    </section>
+
     <!-- ==================== TAB 1: READER ==================== -->
-    <section id="tab-reader" class="tab-panel space-y-5">
+    <section id="tab-reader" class="tab-panel hidden space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-bold text-slate-900">新聞與文章閱讀器</h2>
@@ -499,6 +666,7 @@
           <button type="button" data-glevel="N5" class="glevel-btn px-3 py-2 rounded-xl text-xs font-medium border transition-colors">N5</button>
           <button type="button" data-glevel="N4" class="glevel-btn px-3 py-2 rounded-xl text-xs font-medium border transition-colors">N4</button>
           <button type="button" data-glevel="N3" class="glevel-btn px-3 py-2 rounded-xl text-xs font-medium border transition-colors">N3</button>
+          <button type="button" data-glevel="DEGUCHI_N3" class="glevel-btn px-3 py-2 rounded-xl text-xs font-medium border transition-colors">出口仁 N3 精選</button>
           <button type="button" data-glevel="N2" class="glevel-btn px-3 py-2 rounded-xl text-xs font-medium border transition-colors">N2</button>
         </div>
       </div>
@@ -847,6 +1015,47 @@ function doPost(e) {
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" class="modal-close px-4 py-2 rounded-lg border border-[#E7E2D8] text-sm font-medium text-slate-600 hover:bg-slate-50">取消</button>
           <button type="submit" class="px-4 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white text-sm font-medium">儲存資源</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Music / Drama Modal -->
+  <div id="modal-add-media" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#E7E2D8] max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">新增日文歌／影劇學習筆記</h3>
+        <button type="button" class="modal-close p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-add-media" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">分類</label>
+            <select id="new-med-type" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm bg-white">
+              <option value="song">日文歌</option>
+              <option value="drama">日劇・動畫</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">作品／歌手名稱</label>
+            <input id="new-med-work" type="text" required placeholder="例：米津玄師《Lemon》" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">日文歌詞／經典台詞</label>
+          <input id="new-med-jp" type="text" required placeholder="例：夢ならばどれほどよかったでしょう" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm jp-text" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">中文翻譯</label>
+          <input id="new-med-zh" type="text" required placeholder="例：如果這只是一場夢該有多好" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">重點單字與文法解析</label>
+          <textarea id="new-med-note" rows="2" required placeholder="例：「〜ならば」表示假設（如果是…的話）；「どれほど」表示程度之深（該有多…）。" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="modal-close px-4 py-2 rounded-lg border border-[#E7E2D8] text-sm font-medium text-slate-600 hover:bg-slate-50">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-medium">儲存筆記</button>
         </div>
       </form>
     </div>
@@ -1217,11 +1426,47 @@ function doPost(e) {
       { id: 'gram-6', pattern: '〜てしまう', level: 'N4', conn: '動詞て形 ＋ しまう（口語：〜ちゃう）', meaning: '表示動作「完全結束」或帶有「遺憾、不小心、無奈」的語氣。', compare: '閱讀新聞與口語時非常高頻，常用來表達不如預期的結果。', example: '周りがにぎやかだと効率が下がってしまうこともあります。', keywords: ['てしまう', 'ってしまう', 'てしまいます'], mastered: false },
       { id: 'gram-n4-1', pattern: '〜てみる', level: 'N4', conn: '動詞て形 ＋ みる', meaning: '表示「試著做…看看」。', compare: '常用於勸誘或體驗新事物，如「食べてみてください」（請吃吃看）。', example: '機会があれば、茶道に参加してみてください。', keywords: ['てみる', 'てみて'], mastered: true },
       { id: 'gram-n4-2', pattern: '〜そうだ（樣態）', level: 'N4', conn: '動詞ます形・い形（去い）・な形 ＋ そうだ', meaning: '從外觀看起來「好像…、快要…」。', compare: '「雨が降りそうだ」（看烏雲覺得快下雨）；注意「いい」要變成「よさそうだ」。', example: 'この抹茶ケーキはとても美味しそうですね。', keywords: ['そうだ', 'そうです'], mastered: false },
-      { id: 'gram-1', pattern: '〜によって', level: 'N3', conn: '名詞 ＋ によって', meaning: '表示「因為…、由於…」或「藉由…（手段）」、或「因…而異」。', compare: '「〜のおかげで」（正面感謝）vs「〜によって」（客觀原因或方法）', example: 'レジ袋の有料化によって、マイバッグを持参する客が多くなりました。', keywords: ['によって'], mastered: true },
-      { id: 'gram-8', pattern: '〜というのは', level: 'N3', conn: '名詞・普通形 ＋ というのは', meaning: '用於下定義或解釋某個名詞／說法，「所謂的…是指…」。', compare: '文章與新聞常出現，用來向讀者說明專有名詞。', example: '「茶の湯」というのは、お客様に抹茶をごちそうすることです。', keywords: ['というのは'], mastered: false },
-      { id: 'gram-n3-1', pattern: '〜わけだ', level: 'N3', conn: '普通形（な形＋な／名＋な）＋ わけだ', meaning: '根據前面已知的事實，得出理所當然的結論「難怪…、也就是說…」。', compare: '「〜わけではない」（並非…）vs「〜わけだ」（難怪如此）。', example: '毎日三時間も練習しているのだから、上手になるわけだ。', keywords: ['わけだ'], mastered: false },
-      { id: 'gram-n3-2', pattern: '〜うちに', level: 'N3', conn: '動詞辞書形・ている・ない形 ＋ うちに', meaning: '趁著某種狀態還沒改變之前「趁著…趕快做…」。', compare: '「冷めないうちに食べてください」（趁還沒涼掉趕快吃）。', example: '忘れないうちに、すぐ単語帳にメモしておきます。', keywords: ['うちに'], mastered: false },
-      { id: 'gram-n3-3', pattern: '〜ば〜ほど', level: 'N3', conn: '動詞／形容詞假定形 ＋ ば ＋ 原形 ＋ ほど', meaning: '表示「越…就越…」。', compare: '前半使用假定形（ば形），後半使用原形接「ほど」。', example: '日本語は読めば読むほど、面白さがわかってきます。', keywords: ['ほど'], mastered: false }
+      { id: 'gram-1', tag: '出口仁 N3', pattern: '〜によって', level: 'N3', conn: '名詞 ＋ によって', meaning: '表示「因為…、由於…」或「藉由…（手段）」、或「因…而異」。', compare: '「〜のおかげで」（正面感謝）vs「〜によって」（客觀原因或方法）', example: 'レジ袋の有料化によって、マイバッグを持参する客が多くなりました。', keywords: ['によって'], mastered: true },
+      { id: 'gram-8', tag: '出口仁 N3', pattern: '〜というのは', level: 'N3', conn: '名詞・普通形 ＋ というのは', meaning: '用於下定義或解釋某個名詞／說法，「所謂的…是指…」。', compare: '文章與新聞常出現，用來向讀者說明專有名詞。', example: '「茶の湯」というのは、お客様に抹茶をごちそうすることです。', keywords: ['というのは'], mastered: false },
+      { id: 'gram-n3-1', tag: '出口仁 N3', pattern: '〜わけだ', level: 'N3', conn: '普通形（な形＋な／名＋な）＋ わけだ', meaning: '根據前面已知的事實，得出理所當然的結論「難怪…、也就是說…」。', compare: '「〜わけではない」（並非…）vs「〜わけだ」（難怪如此）。', example: '毎日三時間も練習しているのだから、上手になるわけだ。', keywords: ['わけだ'], mastered: false },
+      { id: 'gram-n3-2', tag: '出口仁 N3', pattern: '〜うちに', level: 'N3', conn: '動詞辞書形・ている・ない形 ＋ うちに', meaning: '趁著某種狀態還沒改變之前「趁著…趕快做…」。', compare: '「冷めないうちに食べてください」（趁還沒涼掉趕快吃）。', example: '忘れないうちに、すぐ単語帳にメモしておきます。', keywords: ['うちに'], mastered: false },
+      { id: 'gram-n3-3', pattern: '〜ば〜ほど', level: 'N3', tag: '出口仁 N3', conn: '動詞／形容詞假定形 ＋ ば ＋ 原形 ＋ ほど', meaning: '表示「越…就越…」。前半設定條件變化，後半表示程度隨之加深。', compare: '前半使用假定形（ば形），後半使用原形接「ほど」。', example: '日本語は読めば読むほど、面白さがわかってきます。', keywords: ['ほど'], mastered: false },
+      { id: 'gram-deg-1', pattern: '〜おかげで／〜せいで', level: 'N3', tag: '出口仁 N3', conn: '普通形（な形＋な／名＋の）＋ おかげで／せいで', meaning: '皆表示原因。「おかげで」用於正面感謝的好結果（多虧…）；「せいで」用於負面責怪的壞結果（都是因為…）。', compare: '「〜によって」是客觀陳述原因，不帶感謝或責怪的感情色彩。', example: '出口先生の動画のおかげで、N3の文法がよくわかるようになりました。', keywords: ['おかげで', 'せいで'], mastered: false },
+      { id: 'gram-deg-2', pattern: '〜わけではない', level: 'N3', tag: '出口仁 N3', conn: '普通形（な形＋な・である／名＋の・である）＋ わけではない', meaning: '表示部分否定，「並不是說…、並非全部都…」。用來委婉修正對方的誤解。', compare: '「〜わけだ」（得出必然結論）vs「〜わけではない」（並非如此）。', example: '日本に住んでいるからといって、全員が敬語が得意なわけではありません。', keywords: ['わけではない', 'わけではありません'], mastered: false },
+      { id: 'gram-deg-3', pattern: '〜らしい／〜っぽい', level: 'N3', tag: '出口仁 N3', conn: '普通形＋らしい ／ 名・動詞ます形・い形(去い)＋っぽい', meaning: '「らしい」表示聽說傳聞或「很有…的樣子（符合本質）」；「っぽい」表示「感覺像…、容易…（帶主觀印象）」。', compare: '「男らしい」（很有男子氣概，正面肯定）vs「子供っぽい」（很幼稚、像小孩，常偏負面）。', example: '天気予報によると、明日は雪が降るらしいです。', keywords: ['らしい', 'っぽい'], mastered: false },
+      { id: 'gram-deg-4', pattern: '〜させる（使役形）', level: 'N3', tag: '出口仁 N3', conn: 'I類(あ段)+せる ／ II類(去る)+させる ／ する→させる ／ 来る→こさせる', meaning: '出口仁動詞變化核心：表示「讓某人做…」或「強迫／允許某人做…」。強制對象接「を」（自動詞）或「に」（他動詞）。', compare: '「〜させてください」為禮貌請求對方「請讓我做…」。', example: '部長は新しい社員に会議の資料を作らせました。', keywords: ['させる', 'させました'], mastered: false },
+      { id: 'gram-deg-5', pattern: '〜られる（受身／被動形）', level: 'N3', tag: '出口仁 N3', conn: 'I類(あ段)+れる ／ II類(去る)+られる ／ する→される ／ 来る→こられる', meaning: '表示「被…」，日文特別常用於「受害被動」（例如被雨淋、錢包被偷），動作主用「に」標示。', compare: '與「可能形」形態在二類動詞上相同，需靠前後文與助詞「が／に」區分。', example: '帰る途中で急に雨に降られて、服が濡れてしまいました。', keywords: ['降られて', 'られる'], mastered: false },
+      { id: 'gram-deg-6', pattern: '〜させられる（使役被動）', level: 'N3', tag: '出口仁 N3', conn: 'I類(あ段)+せられる(可縮約為される) ／ II類(去る)+させられる', meaning: '「被迫做…、不得不做…」，表達說話者不情願卻被要求執行某動作的心情。', compare: '一類動詞（五段動詞）除「す」結尾外，口語常縮約成「〜される」（如：書かされる、飲まされる）。', example: '子供のころ、母に嫌いな野菜を食べさせられました。', keywords: ['させられる', 'させられました'], mastered: false },
+      { id: 'gram-deg-7', pattern: '〜てばかりいる', level: 'N3', tag: '出口仁 N3', conn: '動詞て形 ＋ ばかりいる（名詞＋ばかり）', meaning: '表示「光做某件事、淨是…」，通常帶有說話者不滿、責備或無奈的語氣。', compare: '「〜たばかり」（剛剛才做完某事）vs「〜てばかりいる」（一直重複做同一件事）。', example: '弟は勉強しないで、毎日ゲームをしてばかりいます。', keywords: ['てばかり'], mastered: false },
+      { id: 'gram-deg-8', pattern: '〜がちだ', level: 'N3', tag: '出口仁 N3', conn: '動詞ます形（去ます）・名詞 ＋ がちだ／がちの', meaning: '表示「容易發生某種（通常偏負面的）傾向、動不動就…」。', compare: '常見固定搭配：「病気がち（容易生病）」「遅れがち（容易遲到）」「忘れがち（容易忘記）」。', example: '冬は寒くて外に出ないので、運動不足になりがちです。', keywords: ['がち'], mastered: false },
+      { id: 'gram-deg-9', pattern: '〜一方だ', level: 'N3', tag: '出口仁 N3', conn: '動詞辞書形 ＋ 一方だ', meaning: '表示某種情況「不斷地朝單一方向持續發展、越來越…」。常接「増える、減る、上がる、下がる」等變化動詞。', compare: '另一用法「Aする一方でBする」則表示「一方面…另一方面…」。', example: '円安の影響で、輸入品の値段は上がる一方です。', keywords: ['一方だ', '一方です'], mastered: false },
+      { id: 'gram-deg-10', pattern: '〜にもかかわらず', level: 'N3', tag: '出口仁 N3', conn: '普通形（な形・名＋である/省略）＋ にもかかわらず', meaning: '書面／新聞正式逆接，「儘管…卻…、雖然…但是…」。語氣比「〜のに」更正式客觀。', compare: '口語常用「〜のに」，新聞報導與文章常用「〜にもかかわらず」。', example: '激しい雨にもかかわらず、多くのファンが会場に集まりました。', keywords: ['にもかかわらず'], mastered: false },
+      { id: 'gram-deg-11', pattern: '〜てこそ', level: 'N3', tag: '出口仁 N3', conn: '動詞て形 ＋ こそ', meaning: '強調「正因為做了…，才真正體會到／產生價值」。', compare: '帶有「唯有經歷過這一步，才有後面結果」的強調語氣。', example: '自分で実際に使ってこそ、この道具の便利さがわかります。', keywords: ['てこそ'], mastered: false }
+    ];
+
+    const DEFAULT_TRIVIA = [
+      { tag: '四字熟語', title: '一期一会', reading: 'いちごいちえ', desc: '出自日本茶道精神，意指「一生只有一次的相會」，提醒人們珍惜每一次與人相遇的當下，全心款待對方。' },
+      { tag: '日本文化', title: 'お通し（おとおし）', reading: 'おとおし', desc: '在日本居酒屋入座時，店員會主動送上一小碟開胃菜，這其實等同於「座位費（チャージ）」，結帳時會計入帳單。' },
+      { tag: '生活慣用語', title: '石の上にも三年', reading: 'いしのうえにもさんねん', desc: '「在冰冷的石頭上坐滿三年也會變暖」，比喻只要有毅力堅持下去，再困難的事最終也能成功。' },
+      { tag: '職場・社交', title: '空気を読む（KY）', reading: 'くうきをよむ', desc: '指「察言觀色、讀懂現場氣氛」。日本人極度重視不言自明的氛圍，不會察言觀色常被簡稱為 KY。' },
+      { tag: '日常諺語', title: '郷に入っては郷に従え', reading: 'ごうにいってはごうにしたがえ', desc: '相當於中文的「入境隨俗」，去日本旅遊或工作時非常實用的一句文化諺語。' }
+    ];
+
+    const DEFAULT_MEDIA = [
+      { id: 'med-1', type: 'song', work: '米津玄師《Lemon》', jp: '夢ならばどれほどよかったでしょう', zh: '如果這只是一場夢該有多好', note: '「〜ならば」為書面假設（若是…的話）；「どれほど〜でしょう」表達程度之深（該有多…啊）。', keyWord: 'どれほど', keyReading: 'どれほど', keyMeaning: '多麼、到什麼程度' },
+      { id: 'med-2', type: 'song', work: '宇多田ヒカル《First Love》', jp: 'あなたはいつも私にとって特別な人', zh: '對我而言你永遠都是特別的人', note: 'N3 核心文法「〜にとって」（對…而言／站在…的立場），後方常接評價或感受。', keyWord: '特別', keyReading: 'とくべつ', keyMeaning: '特別的（な形容詞）' },
+      { id: 'med-3', type: 'song', work: 'YOASOBI《夜に駆ける》', jp: '沈むように溶けてゆくように', zh: '彷彿下沉般、彷彿融化般', note: '「〜ように」表示比喻「就像…一樣」；「〜てゆく（いく）」表示動作持續往遠方發展。', keyWord: '沈む', keyReading: 'しずむ', keyMeaning: '下沉、沉沒' },
+      { id: 'med-4', type: 'drama', work: '日劇《半沢直樹》經典台詞', jp: 'やられたらやり返す。倍返しだ！', zh: '別人怎麼對我，我就怎麼還回去。加倍奉還！', note: '「やられる」（被動形：被整／受害）；「やり返す」（複合動詞：反擊回去）。', keyWord: 'やり返す', keyReading: 'やりかえす', keyMeaning: '回擊、報復' },
+      { id: 'med-5', type: 'drama', work: '日劇《逃げるは恥だが役に立つ》', jp: '逃げるは恥だが役に立つ', zh: '雖然可恥但有用', note: '「役に立つ（やくにたつ）」是非常高頻的 N4/N3 慣用語，意思是「派得上用場、有用」。', keyWord: '役に立つ', keyReading: 'やくにたつ', keyMeaning: '有用、派上用場' },
+      { id: 'med-6', type: 'drama', work: '日常動畫・日劇高頻句', jp: 'ちょっと待って、どういうこと？', zh: '等一下，這是什麼意思？', note: '口語詢問「到底發生什麼事／這話什麼意思」最自然的說法，比課本的「どういう意味ですか」更口語。', keyWord: 'どういうこと', keyReading: 'どういうこと', keyMeaning: '怎麼一回事、什麼意思' }
+    ];
+
+    const SEASONAL_WORDS = [
+      { word: '師走', reading: 'しわす', pos: '名詞', level: 'N3', category: '自然與時間', meaning: '十二月（日本傳統雅稱）', explanation: '源自「師（僧侶）も走る（連平時沉穩的和尚都忙得跑起來）」，形容年底非常忙碌。', url: 'https://www.sigure.tw/dict/jp/%E5%B8%AB%E8%B5%B0' },
+      { word: '忘年会', reading: 'ぼうねんかい', pos: '名詞', level: 'N4', category: '日常飲食', meaning: '忘年會（歲末聚餐）', explanation: '日本公司或朋友團體在 12 月舉辦的聚會，目的是忘掉一年的辛勞、感謝彼此。', url: 'https://www.sigure.tw/dict/jp/%E5%BF%98%E5%B9%B4%E4%BC%9A' },
+      { word: '大掃除', reading: 'おおそうじ', pos: '名詞・する動詞', level: 'N4', category: '生活購物', meaning: '年末大掃除', explanation: '日本家庭與學校在年底進行徹底清掃，傳統上是為了迎接新年神明「歳神様」。', url: 'https://www.sigure.tw/dict/jp/%E5%A4%A7%E6%8E%83%E9%99%A4' },
+      { word: '年越しそば', reading: 'としこしそば', pos: '名詞', level: 'N3', category: '日常飲食', meaning: '跨年蕎麥麵', explanation: '12 月 31 日（大晦日）晚上吃的蕎麥麵，象徵像麵條一樣長壽，且容易咬斷代表切斷今年厄運。', url: 'https://www.sigure.tw/dict/jp/%E5%B9%B4%E8%B6%8A%E3%81%97%E3%81%9D%E3%81%B0' },
+      { word: 'イルミネーション', reading: 'イルミネーション', pos: '名詞', level: 'N4', category: '交通旅遊', meaning: '冬季燈飾、點燈活動', explanation: '每年 11 月～12 月日本各大車站與商店街（如東京丸之內、六本木）最熱門的冬季夜間景色。', url: '' }
     ];
 
     const DEFAULT_CULTURE = [
@@ -1302,7 +1547,7 @@ function doPost(e) {
     // ==================== STATE MANAGEMENT ====================
     const STORAGE_KEY = 'kotobacho_jp_hub_v1';
     let state = {
-      activeTab: 'reader',
+      activeTab: 'home',
       activeArticleId: 'art-1',
       showFurigana: true,
       showGrammarHL: true,
@@ -1310,6 +1555,12 @@ function doPost(e) {
       vocab: [],
       grammar: [],
       culture: [],
+      media: [],
+      homeArtIdx: 0,
+      homeGramIdx: 0,
+      homeVocIdx: 0,
+      homeTriviaIdx: 0,
+      mediaFilter: 'ALL',
       reviewedTodayCount: 0,
       reviewedDate: todayStr(),
       vocabMode: 'srs',
@@ -1340,6 +1591,7 @@ function doPost(e) {
           if (d.quiz && !cur.quiz) cur.quiz = structuredClone(d.quiz);
           if (d.vocabNotes && !cur.vocabNotes) cur.vocabNotes = structuredClone(d.vocabNotes);
           if (d.sourceUrl && !cur.sourceUrl) cur.sourceUrl = d.sourceUrl;
+          if (d.tag && !cur.tag) cur.tag = d.tag;
         }
       });
       return existing;
@@ -1354,6 +1606,7 @@ function doPost(e) {
           state.vocab = mergeDefaults(Array.isArray(parsed.vocab) ? parsed.vocab : [], DEFAULT_VOCAB);
           state.grammar = mergeDefaults(Array.isArray(parsed.grammar) ? parsed.grammar : [], DEFAULT_GRAMMAR);
           state.culture = mergeDefaults(Array.isArray(parsed.culture) ? parsed.culture : [], DEFAULT_CULTURE);
+          state.media = mergeDefaults(Array.isArray(parsed.media) ? parsed.media : [], DEFAULT_MEDIA);
           state.activeArticleId = parsed.activeArticleId || state.articles[0]?.id || null;
           state.showFurigana = parsed.showFurigana !== undefined ? parsed.showFurigana : true;
           state.showGrammarHL = parsed.showGrammarHL !== undefined ? parsed.showGrammarHL : true;
@@ -1369,6 +1622,7 @@ function doPost(e) {
       state.vocab = structuredClone(DEFAULT_VOCAB);
       state.grammar = structuredClone(DEFAULT_GRAMMAR);
       state.culture = structuredClone(DEFAULT_CULTURE);
+      state.media = structuredClone(DEFAULT_MEDIA);
       state.activeArticleId = state.articles[0].id;
     }
 
@@ -1379,6 +1633,7 @@ function doPost(e) {
           vocab: state.vocab,
           grammar: state.grammar,
           culture: state.culture,
+          media: state.media,
           activeArticleId: state.activeArticleId,
           showFurigana: state.showFurigana,
           showGrammarHL: state.showGrammarHL,
@@ -1499,6 +1754,7 @@ function doPost(e) {
         }`;
       });
 
+      if (tabName === 'home') renderHomeTab();
       if (tabName === 'vocab') renderVocabTab();
       if (tabName === 'grammar') renderGrammarTab();
       if (tabName === 'culture') renderCultureTab();
@@ -1515,6 +1771,164 @@ function doPost(e) {
     }
 
     // ==================== READER RENDERING ====================
+    function renderHomeTab() {
+      const dueCount = getDueVocab().length;
+      const readCount = state.articles.filter(a => a.read).length;
+      const masteredGram = state.grammar.filter(g => g.mastered).length;
+
+      document.getElementById('home-due-count').textContent = dueCount;
+      document.getElementById('home-read-count').textContent = `${readCount}/${state.articles.length}`;
+      document.getElementById('home-grammar-count').textContent = `${masteredGram}/${state.grammar.length}`;
+      document.getElementById('home-reminder-text').textContent = dueCount > 0
+        ? `你今天有 ${dueCount} 個單字待複習，建議先花 3 分鐘複習完再讀一篇短文！`
+        : '今日待複習單字已清空！非常棒，可以挑一篇今日選文或歌劇金句繼續累積。';
+
+      renderSeasonalSpotlight();
+
+      // Featured Article
+      if (state.articles.length) {
+        const art = state.articles[state.homeArtIdx % state.articles.length];
+        document.getElementById('home-art-level').textContent = art.level;
+        document.getElementById('home-art-source').textContent = `${art.source} · ${art.date}`;
+        document.getElementById('home-art-title').textContent = art.title;
+        document.getElementById('home-art-preview').textContent = stripRubyMarkup(art.paragraphs[0] || '');
+      }
+
+      // Daily Grammar & Vocab
+      if (state.grammar.length) {
+        const g = state.grammar[state.homeGramIdx % state.grammar.length];
+        document.getElementById('home-gram-pattern').textContent = g.pattern;
+        document.getElementById('home-gram-level').textContent = g.level;
+        document.getElementById('home-gram-meaning').textContent = g.meaning;
+        document.getElementById('home-gram-example').textContent = g.example;
+      }
+      if (state.vocab.length) {
+        const v = state.vocab[state.homeVocIdx % state.vocab.length];
+        document.getElementById('home-voc-word').textContent = v.word;
+        document.getElementById('home-voc-reading').textContent = v.reading || '';
+        document.getElementById('home-voc-meaning').textContent = v.meaning;
+        const firstEx = (Array.isArray(v.examples) && v.examples[0]?.ja) || v.example || '';
+        document.getElementById('home-voc-example').textContent = firstEx;
+      }
+
+      // Daily Trivia
+      const tr = DEFAULT_TRIVIA[state.homeTriviaIdx % DEFAULT_TRIVIA.length];
+      document.getElementById('home-trivia-tag').textContent = tr.tag;
+      document.getElementById('home-trivia-title').textContent = tr.title;
+      document.getElementById('home-trivia-reading').textContent = tr.reading;
+      document.getElementById('home-trivia-desc').textContent = tr.desc;
+
+      renderHomeMedia();
+      lucide.createIcons();
+    }
+
+    function renderHomeMedia() {
+      document.querySelectorAll('.mfilter-btn').forEach(btn => {
+        const active = btn.dataset.mfilter === state.mediaFilter;
+        btn.className = `mfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+          active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-[#E7E2D8] hover:bg-slate-50'
+        }`;
+      });
+      const grid = document.getElementById('home-media-grid');
+      const items = state.media.filter(m => state.mediaFilter === 'ALL' || m.type === state.mediaFilter);
+      grid.innerHTML = '';
+      if (!items.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400">此分類尚無歌劇筆記</div>';
+        return;
+      }
+      items.forEach(m => {
+        const isSong = m.type === 'song';
+        const card = document.createElement('div');
+        card.className = 'bg-[#FAF8F5] rounded-xl border border-[#E7E2D8] p-4 flex flex-col justify-between gap-2.5';
+        card.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isSong ? 'bg-rose-100 text-rose-800' : 'bg-indigo-100 text-indigo-800'}">
+                ${isSong ? '日文歌' : '日劇・動畫'}
+              </span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-mspeak="${escapeHtml(m.jp)}" class="p-1 rounded text-slate-500 hover:bg-white" title="朗讀"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-mdel="${m.id}" class="p-1 rounded text-slate-400 hover:text-red-600" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+            <p class="text-xs font-semibold text-slate-500">${escapeHtml(m.work)}</p>
+            <p class="text-sm font-bold text-slate-900 jp-text leading-snug">${escapeHtml(m.jp)}</p>
+            <p class="text-xs text-[#0F766E] font-medium">${escapeHtml(m.zh)}</p>
+            <p class="text-xs text-slate-600 leading-relaxed pt-1 border-t border-[#E7E2D8]">${escapeHtml(m.note)}</p>
+          </div>
+        `;
+        card.querySelector('[data-mspeak]').addEventListener('click', () => speakJapanese(m.jp));
+        card.querySelector('[data-mdel]').addEventListener('click', () => {
+          state.media = state.media.filter(x => x.id !== m.id);
+          saveState();
+          renderHomeMedia();
+          showToast('已刪除該歌劇筆記');
+        });
+        grid.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function renderSeasonalSpotlight() {
+      const grid = document.getElementById('seasonal-vocab-grid');
+      if (!grid) return;
+      const savedSet = new Set(state.vocab.map(v => v.word));
+      grid.innerHTML = '';
+      SEASONAL_WORDS.forEach(sw => {
+        const isSaved = savedSet.has(sw.word);
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl border border-[#E7E2D8] p-3 flex flex-col justify-between gap-2';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-1">
+              <div>
+                <div class="text-sm font-bold text-slate-900 jp-text">${escapeHtml(sw.word)}</div>
+                <div class="text-[11px] text-[#0F766E]">${escapeHtml(sw.reading)}</div>
+              </div>
+              <button type="button" data-sw-speak="${escapeHtml(sw.word)}" class="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="發音">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <p class="text-xs font-medium text-slate-800 mt-1">${escapeHtml(sw.meaning)}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(sw.explanation)}</p>
+          </div>
+          <div class="flex items-center justify-between gap-1 pt-1.5 border-t border-slate-100">
+            <button type="button" data-sw-save="${escapeHtml(sw.word)}" class="text-[11px] font-medium ${isSaved ? 'text-[#0F766E]' : 'text-[#C2410C] hover:underline'}">
+              ${isSaved ? '✓ 已在單字庫' : '+ 加入單字庫'}
+            </button>
+            ${sw.url ? `<a href="${escapeHtml(sw.url)}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-slate-400 hover:text-[#0F766E]">詳解↗</a>` : ''}
+          </div>
+        `;
+        card.querySelector('[data-sw-speak]').addEventListener('click', () => speakJapanese(sw.word));
+        card.querySelector('[data-sw-save]').addEventListener('click', () => {
+          if (state.vocab.some(v => v.word === sw.word)) {
+            showToast(`「${sw.word}」已在單字庫中`);
+            return;
+          }
+          state.vocab.unshift({
+            id: 'v-sw-' + Date.now(),
+            word: sw.word,
+            reading: sw.reading,
+            pos: sw.pos,
+            level: sw.level,
+            category: sw.category,
+            meaning: sw.meaning,
+            explanation: sw.explanation,
+            examples: [],
+            interval: 0,
+            nextReview: todayStr(),
+            reps: 0
+          });
+          saveState();
+          updateDueBadge();
+          renderSeasonalSpotlight();
+          renderReaderTab();
+          showToast(`已將時節單字「${sw.word}」加入單字庫`);
+        });
+        grid.appendChild(card);
+      });
+    }
+
     function renderReaderTab() {
       const filterLevel = document.getElementById('article-level-filter').value;
       const filtered = state.articles.filter(a => filterLevel === 'ALL' || a.level === filterLevel);
@@ -1546,7 +1960,8 @@ function doPost(e) {
           btn.addEventListener('click', () => {
             state.activeArticleId = art.id;
             saveState();
-            renderReaderTab();
+            renderSeasonalSpotlight();
+      renderReaderTab();
           });
           listEl.appendChild(btn);
         });
@@ -2048,7 +2463,8 @@ function doPost(e) {
       });
 
       const items = state.grammar.filter(g => {
-        const matchL = state.grammarLevelFilter === 'ALL' || g.level === state.grammarLevelFilter;
+        const matchL = state.grammarLevelFilter === 'ALL'
+          || (state.grammarLevelFilter === 'DEGUCHI_N3' ? (g.tag === '出口仁 N3' || g.level === 'N3') : g.level === state.grammarLevelFilter);
         const matchQ = !q || g.pattern.toLowerCase().includes(q) || g.meaning.toLowerCase().includes(q) || g.example.toLowerCase().includes(q);
         return matchL && matchQ;
       });
@@ -2066,7 +2482,7 @@ function doPost(e) {
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 mr-1.5">${escapeHtml(g.level)}</span>
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 mr-1">${escapeHtml(g.level)}</span>${g.tag ? `<span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-orange-50 text-[#C2410C] border border-orange-200 mr-1.5">${escapeHtml(g.tag)}</span>` : ''}
               <h3 class="inline text-lg font-bold text-slate-900 jp-text">${escapeHtml(g.pattern)}</h3>
             </div>
             <div class="flex items-center gap-1">
@@ -2135,12 +2551,80 @@ function doPost(e) {
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       updateDueBadge();
-      switchTab('reader');
+      switchTab('home');
       renderReaderTab();
 
       // Nav tabs
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Home Dashboard events
+      document.getElementById('btn-home-start-review').addEventListener('click', () => {
+        state.vocabMode = 'srs';
+        switchTab('vocab');
+      });
+      document.getElementById('btn-home-next-art').addEventListener('click', () => {
+        state.homeArtIdx += 1;
+        renderHomeTab();
+      });
+      document.getElementById('btn-home-read-art').addEventListener('click', () => {
+        if (state.articles.length) {
+          const art = state.articles[state.homeArtIdx % state.articles.length];
+          state.activeArticleId = art.id;
+          renderReaderTab();
+        }
+        switchTab('reader');
+      });
+      document.getElementById('btn-home-refresh-gv').addEventListener('click', () => {
+        state.homeGramIdx += 1;
+        state.homeVocIdx += 1;
+        renderHomeTab();
+      });
+      document.getElementById('btn-home-speak-voc').addEventListener('click', () => {
+        const w = document.getElementById('home-voc-word').textContent;
+        if (w) speakJapanese(w);
+      });
+      document.getElementById('btn-home-go-grammar').addEventListener('click', () => switchTab('grammar'));
+      document.getElementById('btn-home-go-vocab').addEventListener('click', () => switchTab('vocab'));
+      document.getElementById('btn-home-speak-trivia').addEventListener('click', () => {
+        const t = document.getElementById('home-trivia-title').textContent;
+        if (t) speakJapanese(t);
+      });
+      document.getElementById('btn-home-next-trivia').addEventListener('click', () => {
+        state.homeTriviaIdx += 1;
+        renderHomeTab();
+      });
+      document.querySelectorAll('.mfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mediaFilter = btn.dataset.mfilter;
+          renderHomeMedia();
+        });
+      });
+      document.getElementById('btn-open-add-media').addEventListener('click', () => openModal('modal-add-media'));
+      document.getElementById('form-add-media').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.media.unshift({
+          id: 'med-' + Date.now(),
+          type: document.getElementById('new-med-type').value,
+          work: document.getElementById('new-med-work').value.trim(),
+          jp: document.getElementById('new-med-jp').value.trim(),
+          zh: document.getElementById('new-med-zh').value.trim(),
+          note: document.getElementById('new-med-note').value.trim()
+        });
+        saveState();
+        closeAllModals();
+        e.target.reset();
+        renderHomeMedia();
+        showToast('已新增歌劇學習筆記！');
+      });
+
+      // Seasonal spotlight toggle
+      document.getElementById('btn-toggle-seasonal').addEventListener('click', () => {
+        const body = document.getElementById('seasonal-body');
+        const btn = document.getElementById('btn-toggle-seasonal');
+        const hidden = body.classList.toggle('hidden');
+        btn.textContent = hidden ? '展開' : '收合';
       });
 
       // Reader events
