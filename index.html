@@ -1327,6 +1327,10 @@ function doPost(e) {
           <label class="block text-xs font-medium text-slate-600 mb-1">重點單字與文法解析</label>
           <textarea id="new-med-note" rows="2" required placeholder="例：「〜ならば」表示假設（如果是…的話）；「どれほど」表示程度之深（該有多…）。" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm"></textarea>
         </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">YouTube 影片連結（選填，自動顯示封面與連結）</label>
+          <input id="new-med-yt" type="url" placeholder="例：https://www.youtube.com/watch?v=SX_ViT4Ra7k" class="w-full px-3 py-2 rounded-lg border border-[#E7E2D8] text-sm" />
+        </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" class="modal-close px-4 py-2 rounded-lg border border-[#E7E2D8] text-sm font-medium text-slate-600 hover:bg-slate-50">取消</button>
           <button type="submit" class="px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-medium">儲存筆記</button>
@@ -1844,8 +1848,8 @@ function doPost(e) {
       { id: 'med-2', type: 'song', work: 'YOASOBI《アイドル》', ytId: 'ZRtdQ81jPUQ', jp: '誰もが目を奪われていく', zh: '所有人的目光都被奪走', note: '「目を奪われる」為被動形慣用表現，意思是「被吸引目光、看得出神」。', keyWord: '奪う', keyReading: 'うばう', keyMeaning: '奪取、吸引' },
       { id: 'med-3', type: 'song', work: 'YOASOBI《夜に駆ける》', ytId: 'x8VYWazR5mE', jp: '沈むように溶けてゆくように', zh: '彷彿下沉般、彷彿融化般', note: '「〜ように」表示比喻「就像…一樣」；「〜てゆく（いく）」表示動作持續往遠方發展。', keyWord: '沈む', keyReading: 'しずむ', keyMeaning: '下沉、沉沒' },
       { id: 'med-4', type: 'song', work: 'Official髭男dism《Pretender》', ytId: '0sDmhAItwbI', jp: 'それじゃ僕にとって君は何？', zh: '那麼對我而言你究竟是什麼？', note: 'N3 核心文法「〜にとって」（對…而言／站在…的立場）。', keyWord: 'にとって', keyReading: 'にとって', keyMeaning: '對…而言' },
-      { id: 'med-5', type: 'drama', work: '日劇《半沢直樹》經典台詞', jp: 'やられたらやり返す。倍返しだ！', zh: '別人怎麼對我，我就怎麼還回去。加倍奉還！', note: '「やられる」（被動形：被整／受害）；「やり返す」（複合動詞：反擊回去）。', keyWord: 'やり返す', keyReading: 'やりかえす', keyMeaning: '回擊、報復' },
-      { id: 'med-6', type: 'drama', work: '日劇《逃げるは恥だが役に立つ》', jp: '逃げるは恥だが役に立つ', zh: '雖然可恥但有用', note: '「役に立つ（やくにたつ）」是非常高頻的 N4/N3 慣用語，意思是「派得上用場、有用」。', keyWord: '役に立つ', keyReading: 'やくにたつ', keyMeaning: '有用、派上用場' }
+      { id: 'med-5', type: 'drama', work: '日劇《半沢直樹》經典台詞', ytId: 'Atf3fLhXQ30', jp: 'やられたらやり返す。倍返しだ！', zh: '別人怎麼對我，我就怎麼還回去。加倍奉還！', note: '「やられる」（被動形：被整／受害）；「やり返す」（複合動詞：反擊回去）。', keyWord: 'やり返す', keyReading: 'やりかえす', keyMeaning: '回擊、報復' },
+      { id: 'med-6', type: 'drama', work: '日劇《逃げるは恥だが役に立つ》', ytId: '94WnzGgN0Lo', jp: '逃げるは恥だが役に立つ', zh: '雖然可恥但有用', note: '「役に立つ（やくにたつ）」是非常高頻的 N4/N3 慣用語，意思是「派得上用場、有用」。', keyWord: '役に立つ', keyReading: 'やくにたつ', keyMeaning: '有用、派上用場' }
     ];
 
     const JP_CALENDAR_EVENTS = {
@@ -2355,7 +2359,9 @@ function doPost(e) {
         grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400">此分類尚無歌劇筆記</div>';
         return;
       }
+      const defaultYtMap = Object.fromEntries(DEFAULT_MEDIA.map(dm => [dm.id, dm.ytId]).filter(([, v]) => v));
       items.forEach(m => {
+        const ytId = m.ytId || defaultYtMap[m.id] || '';
         const isSong = m.type === 'song';
         const card = document.createElement('div');
         card.className = 'bg-[#FAF8F5] rounded-xl border border-[#E7E2D8] p-4 flex flex-col justify-between gap-2.5';
@@ -2374,7 +2380,7 @@ function doPost(e) {
             <p class="text-sm font-bold text-slate-900 jp-text leading-snug">${escapeHtml(m.jp)}</p>
             <p class="text-xs text-[#0F766E] font-medium">${escapeHtml(m.zh)}</p>
             <p class="text-xs text-slate-600 leading-relaxed pt-1 border-t border-[#E7E2D8]">${escapeHtml(m.note)}</p>
-            ${m.ytId ? `<div class="mt-2">${buildYtPreviewHtml(m.ytId, m.work)}</div>` : ''}
+            ${ytId ? `<div class="mt-2">${buildYtPreviewHtml(ytId, m.work)}</div>` : ''}
           </div>
         `;
         card.querySelector('[data-mspeak]').addEventListener('click', () => speakJapanese(m.jp));
@@ -3496,10 +3502,12 @@ function doPost(e) {
       document.getElementById('btn-open-add-media').addEventListener('click', () => openModal('modal-add-media'));
       document.getElementById('form-add-media').addEventListener('submit', (e) => {
         e.preventDefault();
+        const rawYt = (document.getElementById('new-med-yt')?.value || '').trim();
         state.media.unshift({
           id: 'med-' + Date.now(),
           type: document.getElementById('new-med-type').value,
           work: document.getElementById('new-med-work').value.trim(),
+          ytId: typeof extractYtId === 'function' ? extractYtId(rawYt) : '',
           jp: document.getElementById('new-med-jp').value.trim(),
           zh: document.getElementById('new-med-zh').value.trim(),
           note: document.getElementById('new-med-note').value.trim()
