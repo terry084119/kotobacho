@@ -340,6 +340,7 @@
             <button type="button" data-mfilter="ALL" class="mfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors">全部</button>
             <button type="button" data-mfilter="song" class="mfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors">日文歌</button>
             <button type="button" data-mfilter="drama" class="mfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors">日劇・動畫</button>
+            <button type="button" data-mfilter="SAVED" class="mfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors">我的收藏 ★</button>
             <button type="button" id="btn-open-add-media" class="px-3 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-medium inline-flex items-center gap-1 transition-colors">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>新增歌劇筆記</span>
@@ -531,6 +532,7 @@
         <div class="inline-flex bg-white p-1 rounded-xl border border-[#E7E2D8]">
           <button type="button" data-vocab-mode="srs" class="vocab-mode-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors">SRS 翻卡複習</button>
           <button type="button" data-vocab-mode="quiz" class="vocab-mode-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors">四選一測驗</button>
+          <button type="button" data-vocab-mode="timed5" class="vocab-mode-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors">每日 5 分鐘測驗</button>
           <button type="button" data-vocab-mode="list" class="vocab-mode-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors">單字庫清單</button>
         </div>
         <button type="button" id="btn-open-add-vocab" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-medium transition-colors shadow-sm">
@@ -645,20 +647,70 @@
         </div>
       </div>
 
+      <!-- Mode Timed 5 Min Daily Quiz -->
+      <div id="vocab-view-timed5" class="hidden max-w-2xl mx-auto">
+        <div class="bg-white rounded-2xl border border-[#E7E2D8] p-5 sm:p-7 card-shadow space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E7E2D8]">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">每日 5 分鐘單字快測</h3>
+              <p class="text-xs text-slate-500 mt-0.5">限時刷題強化記憶，優先抽出待複習與 N5–N3 常用詞彙</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="v5-timer" class="font-mono text-xl font-bold px-3 py-1 rounded-xl bg-orange-50 text-[#C2410C] border border-orange-200">05:00</span>
+              <button type="button" id="btn-v5-start" class="px-4 py-2 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs sm:text-sm font-semibold transition-colors">開始計時</button>
+              <button type="button" id="btn-v5-reset" class="px-3 py-2 rounded-xl border border-[#E7E2D8] hover:bg-slate-50 text-xs font-medium text-slate-600">重置</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>已答：<strong id="v5-answered" class="text-slate-900">0</strong> 題</span>
+            <span>答對：<strong id="v5-correct" class="text-[#0F766E]">0</strong> 題</span>
+            <span>正確率：<strong id="v5-rate" class="text-slate-900">0%</strong></span>
+          </div>
+          <div id="v5-body" class="space-y-4">
+            <div class="text-center py-8 text-sm text-slate-500">點擊右上角「開始計時」即可啟動今日 5 分鐘單字測驗</div>
+          </div>
+          <div id="v5-missed-wrap" class="hidden pt-4 border-t border-[#E7E2D8] space-y-2">
+            <p class="text-xs font-bold text-slate-700">本次答錯複習清單：</p>
+            <div id="v5-missed-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Mode C: Vocab List -->
       <div id="vocab-view-list" class="hidden space-y-3">
         <div class="bg-white rounded-xl border border-[#E7E2D8] p-4 card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h4 class="text-sm font-bold text-slate-900">擴充日檢 N5–N3／N2 完整字庫（超過 4,000 字）</h4>
-            <p class="text-xs text-slate-500 mt-0.5">內建精選繁中解說與雙例句；可一鍵載入 OpenJLPT 開源字庫擴充至 4,000+ 字（含假名與例句）</p>
+            <h4 class="text-sm font-bold text-slate-900">擴充官方日檢 N5–N1 常用字庫（6,000+ 字）</h4>
+            <p class="text-xs text-slate-500 mt-0.5">內建精選中日文詳解與雙例句；一鍵載入 OpenJLPT N5–N1 開源詞彙（含假名、詞性、常用搭配與雙語例句）</p>
           </div>
           <button type="button" id="btn-load-openjlpt" class="px-4 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors shrink-0">
             <i data-lucide="database" class="w-4 h-4"></i>
-            <span>載入 4,000+ 字庫</span>
+            <span>載入 6,000+ 官方字庫</span>
           </button>
         </div>
 
-        <div class="flex flex-col sm:flex-row gap-2.5">
+        <!-- 3-Minute Grammar Quiz -->
+      <div class="bg-white rounded-2xl border border-[#E7E2D8] p-5 card-shadow space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="timer" class="w-4 h-4 text-[#0F766E]"></i>
+              <span>每日 3 分鐘 N5–N3 文法快測</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">隨機抽題檢驗文法意義、接續方式與核心語感</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="g3-timer" class="font-mono text-lg font-bold px-3 py-1 rounded-xl bg-teal-50 text-[#0F766E] border border-teal-200">03:00</span>
+            <button type="button" id="btn-g3-start" class="px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold transition-colors">開始 3 分鐘測驗</button>
+            <button type="button" id="btn-g3-reset" class="px-3 py-2 rounded-xl border border-[#E7E2D8] hover:bg-slate-50 text-xs font-medium text-slate-600">重置</button>
+          </div>
+        </div>
+        <div id="g3-body" class="bg-[#FAF8F5] rounded-xl border border-[#E7E2D8] p-4 text-sm text-slate-500 text-center">
+          點擊「開始 3 分鐘測驗」立即開始 N5–N3 文法快測（目前收錄 <strong id="g3-total-count">0</strong> 條文法）
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
           <div class="relative flex-1">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
             <input id="vocab-search" type="text" placeholder="搜尋單字、假名、解釋或分類..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E7E2D8] bg-white text-sm focus:outline-none focus:border-[#0F766E]" />
@@ -778,7 +830,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-bold text-slate-900">日本文化與流行資訊</h2>
-          <p class="text-sm text-slate-500">精選日文文化專欄（附中文翻譯）與 YouTube 頻道（含台灣創作者介紹日本）</p>
+          <p class="text-sm text-slate-500">每週更新並自動替換舊內容（本週：2026-12-20）｜含文化文章、YouTube 與 Podcast 筆記</p>
         </div>
         <button type="button" id="btn-open-add-culture" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white text-sm font-medium transition-colors shadow-sm shrink-0">
           <i data-lucide="plus" class="w-4 h-4"></i>
@@ -815,6 +867,41 @@
           </div>
         </div>
         <div id="culture-life-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- Block P: Podcast 筆記區 -->
+      <div class="bg-white rounded-2xl border border-[#E7E2D8] p-5 sm:p-6 card-shadow space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="headphones" class="w-5 h-5 text-[#0F766E]"></i>
+              <span>日語 Podcast 筆記區</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">串聯《桃李日語留聲機》與《EZ JAPAN 編輯的あのね》，隨時記下通勤聽到的實用口語與豆知識</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="https://podcasts.apple.com/tw/podcast/%E6%A1%83%E6%9D%8E%E6%97%A5%E8%AA%9E%E7%95%99%E8%81%B2%E6%A9%9F/id1530760727" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-purple-50 border border-purple-200 text-purple-800 text-xs font-semibold hover:bg-purple-100 inline-flex items-center gap-1">
+              <span>桃李日語留聲機 ↗</span>
+            </a>
+            <a href="https://podcasts.apple.com/tw/podcast/ez-japan-%E7%B7%A8%E8%BC%AF%E7%9A%84%E3%81%82%E3%81%AE%E3%81%AD/id1521608210" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold hover:bg-amber-100 inline-flex items-center gap-1">
+              <span>EZ JAPAN あのね ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <form id="form-add-podcast" class="bg-[#FAF8F5] rounded-xl border border-[#E7E2D8] p-4 grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          <select id="pod-show" class="md:col-span-3 px-3 py-2 rounded-lg border border-[#E7E2D8] bg-white text-xs font-medium">
+            <option value="桃李日語留聲機">桃李日語留聲機</option>
+            <option value="EZ JAPAN 編輯的あのね">EZ JAPAN 編輯的あのね</option>
+            <option value="其他日語 Podcast">其他日語 Podcast</option>
+          </select>
+          <input id="pod-ep" type="text" required placeholder="集數 / 主題（例：EP314 日本機場退稅日語）" class="md:col-span-4 px-3 py-2 rounded-lg border border-[#E7E2D8] bg-white text-xs" />
+          <input id="pod-words" type="text" placeholder="關鍵單字 / 句型（例：免税手続き、〜てもらえますか）" class="md:col-span-5 px-3 py-2 rounded-lg border border-[#E7E2D8] bg-white text-xs jp-text" />
+          <textarea id="pod-note" rows="2" required placeholder="聽後重點筆記、文化豆知識或想複習的語氣..." class="md:col-span-10 px-3 py-2 rounded-lg border border-[#E7E2D8] bg-white text-xs"></textarea>
+          <button type="submit" class="md:col-span-2 px-3 py-2 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold">新增筆記</button>
+        </form>
+
+        <div id="podcast-notes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
       </div>
 
       <!-- Block B: 慣用語與日本流行語 -->
@@ -1604,6 +1691,208 @@ function doPost(e) {
           }
         ]
       }
+      ,
+      {
+        id: 'art-7',
+        title: '2026年「新語・流行語大賞」年間大賞は「りくりゅう」',
+        source: '2026年流行語ニュース（時事整理）',
+        sourceUrl: 'https://kalan.blog/post/ryukogo-taisho-2026/',
+        ytId: 'ha2AnsWM0ZQ',
+        level: 'N3',
+        date: '2026-12-13',
+        read: false,
+        grammarIds: ['gram-1', 'gram-3'],
+        paragraphs: [
+          '2026[年|ねん]12[月|がつ]1[日|にち]、[今年|ことし]の[日本|にほん][社会|しゃかい]を[象徴|しょうちょう]する「[新語|しんご]・[流行語|りゅうこうご][大賞|たいしょう]」が[発表|はっぴょう]されました。[年間|ねんかん][大賞|たいしょう]には、フィギュアスケートのペアで[金|きん]メダルを[獲得|かくとく]した「りくりゅう」が[選|えら]ばれました。',
+          '「りくりゅう」は[三浦|みうら][璃来|りく][選手|せんしゅ]と[木原|きはら][龍一|りゅういち][選手|せんしゅ]の[愛称|あいしょう]で、[二人|ふたり]の[深|ふか]い[絆|きずな]が[多|おお]くの[人|ひと]に[感動|かんどう]を[与|あた]えたことによって、[大賞|たいしょう]に[決定|けってい]しました。',
+          'また、トップテンには「ＡＩ[暴走|ぼうそう]」や40[度|ど][以上|いじょう]を[指|さ]す「[酷暑日|こくしょび]」、[人気|にんき]キャラクターの「ちいかわ」なども[入|はい]り、SNSや[天気|てんき]、テクノロジーの[話題|わだい]が[注目|ちゅうもく]を集めました。'
+        ],
+        vocabNotes: [
+          { word: '象徴（しょうちょう）', meaning: '象徵、代表（名詞・する動詞）' },
+          { word: '獲得（かくとく）', meaning: '獲得、贏得（如獲得金牌）' },
+          { word: '愛称（あいしょう）', meaning: '暱稱、愛稱' },
+          { word: '酷暑日（こくしょび）', meaning: '酷暑日（日本氣象廳 2026 年新定義 40℃ 以上之日）' }
+        ],
+        quiz: [
+          {
+            q: '2026年の「新語・流行語大賞」で年間大賞に選ばれた言葉は何ですか。',
+            options: ['りくりゅう', 'ＡＩ暴走', '酷暑日'],
+            answer: 0
+          },
+          {
+            q: '本文の内容と合っているものはどれですか。',
+            options: ['「りくりゅう」は天気のニュースから生まれた言葉だ', 'トップテンには「ＡＩ暴走」や「ちいかわ」なども入った', '2026年の流行語大賞は10月に発表された'],
+            answer: 1
+          }
+        ]
+      },
+      {
+        id: 'art-8',
+        title: '12月の東京・お台場レインボー花火と冬のイベント',
+        source: 'MATCHA・お台場イベント情報',
+        sourceUrl: 'https://matcha-jp.com/jp/27950',
+        level: 'N4',
+        date: '2026-12-13',
+        read: false,
+        grammarIds: ['gram-2', 'gram-4'],
+        paragraphs: [
+          '12[月|がつ]の[東京|とうきょう]では、[冬|ふゆ]ならではのイベントが[各地|かくち]で[開催|かいさい]されています。[丸|まる]の[内|うち]や[六本木|ろっぽんぎ]のイルミネーションだけでなく、お[台場|だいば]では[毎週|まいしゅう][土曜日|どようび]に「レインボー[花火|はなび]」が[打|う]ち[上|あ]げられます。',
+          '[夜|よる]7[時|じ]から約5[分間|ふんかん]、[冬|ふゆ]の[澄|す]んだ[夜空|よぞら]に[色鮮|いろあざ]やかな[花火|はなび]が[上|あ]がり、[東京|とうきょう]の[夜景|やけい]とクリスマスツリーを[同時|どうじ]に[楽|たの]しむことができます。',
+          'クリスマスを[過|す]ぎると、[浅草寺|せんそうじ]の[羽子板市|はごいたいち]や[大晦日|おおみそか]の[除夜|じょや]の[鐘|かね]など、[街|まち]は[新年|しんねん]を[迎|むか]える[支度|したく]に[入|はい]ります。'
+        ],
+        vocabNotes: [
+          { word: '打ち上げる（うちあげる）', meaning: '施放（煙火）、發射' },
+          { word: '澄んだ（すんだ）', meaning: '清澈的、晴朗的（形容冬夜空氣）' },
+          { word: '夜景（やけい）', meaning: '夜景' },
+          { word: '支度（したく）', meaning: '準備、打點（如迎新準備）' }
+        ],
+        quiz: [
+          {
+            q: 'お台場レインボー花火は12月のいつ開催されますか。',
+            options: ['毎週土曜日の夜7時から', '毎日お昼の12時から', '12月31日だけ'],
+            answer: 0
+          },
+          {
+            q: 'クリスマスを過ぎると、東京の街はどうなりますか。',
+            options: ['すべての店が閉まる', '新年を迎える支度に入る', '桜が咲き始める'],
+            answer: 1
+          }
+        ]
+      },
+      {
+        id: 'art-9',
+        title: 'お正月の「おせち料理」に込められた願い',
+        source: 'MATCHA やさしい日本語',
+        sourceUrl: 'https://matcha-jp.com/easy/710',
+        level: 'N4',
+        date: '2026-12-13',
+        read: false,
+        grammarIds: ['gram-5'],
+        paragraphs: [
+          '[日本|にほん]では、[年末年始|ねんまつねんし]に[実家|じっか]へ[帰省|きせい]し、[家族|かぞく]と[一緒|いっしょ]に[お正月|しょうがつ]を[過|す]ごすのが[一般的|いっぱんてき]です。1[月|がつ]1[日|にち]から3[日|か]の「[三|さん]が[日|にち]」に[食|た]べる[特別|とくべつ]なごちそうを「おせち[料理|りょうり]」と[呼|よ]びます。',
+          'おせち[料理|りょうり]は、[正月|しょうがつ]に[家事|かじ]を[休|やす]めるように、[年末|ねんまつ]のうちに[作|つく]っておくのが[伝統|でんとう]です。',
+          '[黒豆|くろまめ]は「[健康|けんこう]に[働|はたら]けるように」、[海老|えび]は「[長生|ながい]きできるように」など、それぞれの[料理|りょうり]に[新年|しんねん]の[願|ねが]いが[込|こ]められています。'
+        ],
+        vocabNotes: [
+          { word: '帰省（きせい）', meaning: '返鄉、回老家' },
+          { word: '三が日（さんがにち）', meaning: '日本正月初一至初三（1月1日～3日）' },
+          { word: 'ごちそう', meaning: '豐盛的佳餚、大餐' },
+          { word: '願いを込める（ねがいをこめる）', meaning: '寄託願望、蘊含心願' }
+        ],
+        quiz: [
+          {
+            q: 'おせち料理はなぜ年末のうちに作っておきますか。',
+            options: ['お正月に家事を休めるようにするため', '1月はスーパーが全部休むから', '冷たい料理のほうが好きだから'],
+            answer: 0
+          },
+          {
+            q: 'おせち料理の海老（えび）にはどんな願いが込められていますか。',
+            options: ['お金持ちになれるように', '長生きできるように', '試験に合格できるように'],
+            answer: 1
+          }
+        ]
+      }
+      ,
+      {
+        id: 'art-10',
+        title: '2026年「今年の漢字」は「嵐」—京都・清水寺で発表',
+        source: '2026年時事ニュース（今年の漢字）',
+        sourceUrl: 'https://news.ltn.com.tw/news/world/breakingnews/5672200',
+        ytId: 'cSSYu2kzQVI',
+        level: 'N3',
+        date: '2026-12-20',
+        read: false,
+        grammarIds: ['gram-1', 'gram-3'],
+        paragraphs: [
+          '2026[年|ねん]12[月|がつ]14[日|にち]、[今年|ことし]1[年|ねん]の[世相|せそう]を[表|あらわ]す「[今年|ことし]の[漢字|かんじ]」が[京都|きょうと]の[清水寺|きよみずでら]で[発表|はっぴょう]されました。[森清範|もりせいはん][貫主|かんす]が[大|おお]きな[和紙|わし]に[力強|ちからづよ]く[書|か]いた[文字|もじ]は「[嵐|あらし]」でした。',
+          '[今回|こんかい]は[応募|おうぼ][総数|そうすう]218,570[票|ひょう]のうち45,473[票|ひょう]を[集|あつ]め、「[嵐|あらし]」が[初|はじ]めて1[位|い]に[選|えら]ばれました。',
+          '[国民的|こくみんてき]アイドルグループ「[嵐|あらし]」の[活動|かつどう][終了|しゅうりょう]や、[各地|かくち]で[相次|あいつ]いだ[豪雨|ごうう]・[台風|たいふう]などの[自然災害|しぜんさいがい]によって、[多|おお]くの[人|ひと]の[記憶|きおく]に[残|のこ]る[一年|いちねん]となりました。'
+        ],
+        vocabNotes: [
+          { word: '世相（せそう）', meaning: '社會現象、時代氛圍' },
+          { word: '貫主（かんす）', meaning: '（寺院）住持、貫主' },
+          { word: '相次ぐ（あいつぐ）', meaning: '接連發生、陸續出現' },
+          { word: '活動終了（かつどうしゅうりょう）', meaning: '結束團體活動' }
+        ],
+        quiz: [
+          {
+            q: '2026年の「今年の漢字」はどこで発表されましたか。',
+            options: ['京都の清水寺', '東京の浅草寺', '大阪城'],
+            answer: 0
+          },
+          {
+            q: '「嵐」が選ばれた理由として本文に書いてあるものはどれですか。',
+            options: ['冬の嵐が少なかったから', 'グループ「嵐」の活動終了や豪雨・台風などの災害があったから', '映画のタイトルだったから'],
+            answer: 1
+          }
+        ]
+      },
+      {
+        id: 'art-11',
+        title: 'もうすぐ冬至（12月22日）！ゆず湯とかぼちゃの習慣',
+        source: 'matcha times（季節文化）',
+        sourceUrl: 'https://matcha-times.com/ja/journal/toji-winter-solstice-yuzu-kabocha-matcha/',
+        level: 'N4',
+        date: '2026-12-20',
+        read: false,
+        grammarIds: ['gram-2', 'gram-4'],
+        paragraphs: [
+          '12[月|がつ]22[日|にち]は「[冬至|とうじ]」です。[冬至|とうじ]は[一年|いちねん]でいちばん[昼|ひる]が[短|みじか]く、[夜|よる]が[長|なが]い[日|ひ]として[知|し]られています。',
+          '[日本|にほん]では、[冬至|とうじ]の[夜|よる]に「ゆず[湯|ゆ]」に[入|はい]る[習慣|しゅうかん]があります。お[風呂|ふろ]にゆずを[浮|う]かべることで[体|からだ]が[温|あたた]まり、[風邪|かぜ]をひかないと[言|い]われてきました。',
+          'また、[栄養|えいよう]の[豊富|ほうふ]なかぼちゃや[小豆|あずき]を[食|た]べるのも[定番|ていばん]です。[寒|さむ]い[冬|ふゆ]を[元気|げんき]に[過|す]ごすための[昔|むかし]からの[知恵|ちえ]です。'
+        ],
+        vocabNotes: [
+          { word: '冬至（とうじ）', meaning: '冬至（2026 年為 12 月 22 日）' },
+          { word: 'ゆず湯（ゆずゆ）', meaning: '柚子澡（將柚子放入熱水泡澡）' },
+          { word: '浮かべる（うかべる）', meaning: '使…漂浮在水面上' },
+          { word: '定番（ていばん）', meaning: '經典款、固定習慣' }
+        ],
+        quiz: [
+          {
+            q: '冬至はどんな日ですか。',
+            options: ['一年でいちばん昼が短く夜が長い日', '一年でいちばん昼が長い日', '春が始まる日'],
+            answer: 0
+          },
+          {
+            q: '日本では冬至にどんな習慣がありますか。',
+            options: ['ゆず湯に入り、かぼちゃを食べる', '花火を見る', '豆をまく'],
+            answer: 0
+          }
+        ]
+      },
+      {
+        id: 'art-12',
+        title: '大晦日の「年越しそば」と新年の「初詣」マナー',
+        source: 'MATCHA（日本文化）',
+        sourceUrl: 'https://matcha-jp.com/jp/1335',
+        level: 'N4',
+        date: '2026-12-20',
+        read: false,
+        grammarIds: ['gram-5'],
+        paragraphs: [
+          '12[月|がつ]31[日|にち]の[大晦日|おおみそか]の[夜|よる]、[日本|にほん]では「[年越|としこ]しそば」を[食|た]べる[伝統|でんとう]があります。そばは[細|ほそ]くて[長|なが]いことから[長寿|ちょうじゅ]を[願|ねが]い、また[切|き]れやすいので[今年|ことし]の[厄|やく]を[切|き]り[捨|す]てる[意味|いみ]があります。',
+          '[年|とし]が[明|あ]けると、[新年|しんねん]に[初|はじ]めて[神社|じんじゃ]やお[寺|てら]へお[参|まい]りする「[初詣|はつもうで]」に[出|で]かけます。',
+          '[神社|じんじゃ]では「二[礼|れい]・二[拍手|はくしゅ]・一[礼|れい]」の[作法|さほう]で[参拝|さんぱい]します。[日本|にほん]の[年末年始|ねんまつねんし]ならではの[文化|ぶんか]です。'
+        ],
+        vocabNotes: [
+          { word: '長寿（ちょうじゅ）', meaning: '長壽' },
+          { word: '厄（やく）', meaning: '厄運、災厄' },
+          { word: '初詣（はつもうで）', meaning: '新年首次前往神社或寺廟參拜' },
+          { word: '作法（さほう）', meaning: '禮儀、規矩' }
+        ],
+        quiz: [
+          {
+            q: '「年越しそば」に込められた意味ではないものはどれですか。',
+            options: ['長寿を願う', '今年の厄を切り捨てる', '夏バテを防ぐ'],
+            answer: 2
+          },
+          {
+            q: '神社で初詣をするときの一般的な作法はどれですか。',
+            options: ['二礼・二拍手・一礼', '一礼・三拍手・一礼', '拍手はしない'],
+            answer: 0
+          }
+        ]
+      }
     );
 
     const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -1834,7 +2123,51 @@ function doPost(e) {
       { tag: '生活慣用語', title: '石の上にも三年', reading: 'いしのうえにもさんねん', desc: '「在冰冷的石頭上坐滿三年也會變暖」，比喻只要有毅力堅持下去，再困難的事最終也能成功。' },
       { tag: '職場・社交', title: '空気を読む（KY）', reading: 'くうきをよむ', desc: '指「察言觀色、讀懂現場氣氛」。日本人極度重視不言自明的氛圍，不會察言觀色常被簡稱為 KY。' },
       { tag: '日常諺語', title: '郷に入っては郷に従え', reading: 'ごうにいってはごうにしたがえ', desc: '相當於中文的「入境隨俗」，去日本旅遊或工作時非常實用的一句文化諺語。' }
+          ,
+      { id: 'gram-n5-5', pattern: '〜てもいいです', level: 'N5', conn: '動詞て形 ＋ もいいです', meaning: '表示「許可」，意思是「可以…」。', compare: '否定禁止用「〜てはいけません」（不可以…）。', example: 'ここで写真を撮ってもいいですか。', keywords: ['てもいい'], mastered: true },
+      { id: 'gram-n5-6', pattern: '〜てはいけません', level: 'N5', conn: '動詞て形 ＋ はいけません', meaning: '表示「禁止」，意思是「不可以…」。', compare: '口語常縮約成「〜ちゃだめ／〜じゃだめ」。', example: '美術館の中で大声で話してはいけません。', keywords: ['てはいけません'], mastered: true },
+      { id: 'gram-n5-7', pattern: '〜たいです', level: 'N5', conn: '動詞ます形(去ます) ＋ たいです', meaning: '表示第一人稱「想要做某事」。', compare: '形容第三人稱的願望需用「〜たがっています」。', example: '冬休みに北海道へ旅行したいです。', keywords: ['たいです', 'たい'], mastered: true },
+      { id: 'gram-n5-8', pattern: '〜ことがあります', level: 'N5', conn: '動詞た形 ＋ ことがあります', meaning: '表示過去的經驗，「曾經…過」。', compare: '若前面接「動詞辞書形」，則是「偶爾會…」。', example: '富士山に登ったことがあります。', keywords: ['ことがあります'], mastered: true },
+      { id: 'gram-n5-9', pattern: '〜たり〜たりする', level: 'N5', conn: '動詞た形 ＋ り、動詞た形 ＋ りする', meaning: '列舉代表性動作，「有時…有時…、又…又…」。', compare: '句尾時態由最後的「する」決定。', example: '週末は本を読んだり、映画を見たりします。', keywords: ['たり'], mastered: true },
+      { id: 'gram-n5-10', pattern: '〜ましょう / 〜ませんか', level: 'N5', conn: '動詞ます形(去ます) ＋ ましょう / ませんか', meaning: '邀約對方一起行動。「〜ませんか」更委婉客氣。', compare: '確認對方意願時多用「〜ませんか」。', example: '一緒に昼ごはんを食べませんか。', keywords: ['ませんか', 'ましょう'], mastered: true },
+      { id: 'gram-n4-5', pattern: '〜たら', level: 'N4', conn: '動詞た形 ＋ ら', meaning: '條件假設「如果…就…」或時間順序「…之後就…」。', compare: '口語使用頻率最高的假設形，後句可接請求或意志。', example: '駅に着いたら、電話してください。', keywords: ['たら'], mastered: true },
+      { id: 'gram-n4-6', pattern: '〜ば', level: 'N4', conn: '動詞ば形（仮定形）', meaning: '表示「只要滿足前項條件，就會有後項結果」。', compare: '與「〜たら」相比，更著重邏輯或一般條件。', example: '毎日少しずつ勉強すれば、必ず上手になります。', keywords: ['れば'], mastered: false },
+      { id: 'gram-n4-7', pattern: '〜なら', level: 'N4', conn: '名詞／普通形 ＋ なら', meaning: '承接對方話題或假設「如果是…的話」。', compare: '後句常接建議或推薦。', example: '京都へ行くなら、秋がいちばんおすすめです。', keywords: ['なら'], mastered: false },
+      { id: 'gram-n4-8', pattern: '〜なければならない', level: 'N4', conn: '動詞ない形(去い) ＋ なければならない', meaning: '表示義務「必須…、不得不…」。', compare: '口語常簡化成「〜なきゃ」或「〜ないと」。', example: '明日までにレポートを出さなければなりません。', keywords: ['なければ'], mastered: true },
+      { id: 'gram-n4-9', pattern: '〜かもしれない', level: 'N4', conn: '普通形 ＋ かもしれない', meaning: '表示推測「說不定…、可能…」（把握度約 30–50%）。', compare: '比「〜でしょう／〜はずだ」把握度更低。', example: '明日は雪が降るかもしれません。', keywords: ['かもしれない'], mastered: true },
+      { id: 'gram-n4-10', pattern: '〜はずです', level: 'N4', conn: '普通形（な形+な／名+の） ＋ はずです', meaning: '有依據的推測「應該…、理應…」。', compare: '否定「〜はずがない」＝「不可能…」。', example: '彼はもう駅を出たので、すぐ来るはずです。', keywords: ['はずです', 'はず'], mastered: false },
+      { id: 'gram-n4-11', pattern: '〜てみる', level: 'N4', conn: '動詞て形 ＋ みる', meaning: '表示「試著做看看」。', compare: '常用於體驗新食物、新方法。', example: 'この新しいカフェに入ってみましょう。', keywords: ['てみる', 'てみ'], mastered: true },
+      { id: 'gram-n4-12', pattern: '〜ておく', level: 'N4', conn: '動詞て形 ＋ おく', meaning: '表示「預先做好準備」或「保持原狀」。', compare: '口語縮約成「〜とく」（如：買っとく）。', example: '旅行の前にホテルを予約しておきます。', keywords: ['ておく', 'ておき'], mastered: false },
+      { id: 'gram-n4-13', pattern: '〜てしまう', level: 'N4', conn: '動詞て形 ＋ しまう', meaning: '表示「動作徹底完成」或「不小心造成遺憾結果」。', compare: '口語縮約成「〜ちゃう／〜じゃう」。', example: '電車の中に傘を忘れてしまいました。', keywords: ['てしまう', 'てしまい'], mastered: true },
+      { id: 'gram-n4-14', pattern: '〜すぎる', level: 'N4', conn: '動詞ます形(去ます)／い形(去い)／な形 ＋ すぎる', meaning: '表示「太…、過度…」。', compare: '接尾詞屬性，多帶有些許負面或困擾語氣。', example: '昨日は夜更かしして、今日は眠すぎます。', keywords: ['すぎる', 'すぎ'], mastered: true },
+      { id: 'gram-n4-15', pattern: '〜ようになる', level: 'N4', conn: '動詞辞書形／可能形／ない形 ＋ ようになる', meaning: '表示「能力、狀態或習慣的變化（變得會…／變得不…）」。', compare: '自己刻意養成的習慣用「〜ようにする」。', example: '毎日聞いているうちに、少しずつ聞き取れるようになりました。', keywords: ['ようになる', 'ようになり'], mastered: false },
+      { id: 'gram-n4-16', pattern: '〜ようにする', level: 'N4', conn: '動詞辞書形／ない形 ＋ ようにする', meaning: '表示「盡量做到…、努力避免…」。', compare: '持續的習慣常用「〜ようにしています」。', example: '健康のために、夜遅く食べないようにしています。', keywords: ['ようにする', 'ようにして'], mastered: false },
+      { id: 'gram-n4-17', pattern: '〜てくれる / 〜てもらう / 〜てあげる', level: 'N4', conn: '動詞て形 ＋ 授受動詞', meaning: '表示為他人做動作或受他人幫忙。「くれる」是我方接受恩惠。', compare: '請對方幫忙常說「〜てもらえませんか」。', example: '友達が駅の近くまで案内してくれました。', keywords: ['てくれ', 'てもら', 'てあげ'], mastered: false },
+      { id: 'gram-n3-ex1', tag: '出口仁 N3 精選', pattern: '〜わけがない', level: 'N3', conn: '普通形（な形+な／名+の） ＋ わけがない', meaning: '強烈否定可能性，「不可能…、哪有可能…」。', compare: '與「〜はずがない」幾乎同義，「わけがない」語氣更強。', example: 'そんなに簡単な問題、彼が間違えるわけがない。', keywords: ['わけがない'], mastered: false },
+      { id: 'gram-n3-ex2', tag: '出口仁 N3 精選', pattern: '〜わけではない', level: 'N3', conn: '普通形（な形+な／名+の） ＋ わけではない', meaning: '部分否定，「並不是…（只是…）」。', compare: '用來委婉澄清誤解，常與「全部／必ずしも」搭配。', example: '日本人がみんな納豆が好きなわけではありません。', keywords: ['わけではない', 'わけでは'], mastered: false },
+      { id: 'gram-n3-ex3', tag: '出口仁 N3 精選', pattern: '〜うちに', level: 'N3', conn: '動詞辞書形・ている・ない形／形 ＋ うちに', meaning: '趁著某狀態還沒改變之前做另一件事；或在不知不覺過程中發生變化。', compare: '「日本にいるうちに」＝趁還在日本期間。', example: '冷めないうちに、どうぞ召し上がってください。', keywords: ['うちに'], mastered: false },
+      { id: 'gram-n3-ex4', tag: '出口仁 N3 精選', pattern: '〜最中に（さいちゅうに）', level: 'N3', conn: '動詞ている／名詞の ＋ 最中に', meaning: '正當某動作進行到一半時，突然發生干擾或意外事件。', compare: '後項多為令人困擾或出乎意料的突發狀況。', example: 'オンライン会議の最中に、ネットが切れてしまった。', keywords: ['最中に'], mastered: false },
+      { id: 'gram-n3-ex5', tag: '出口仁 N3 精選', pattern: '〜からこそ', level: 'N3', conn: '普通形／名詞だ ＋ からこそ', meaning: '強調「正因為…才…」。', compare: '比單純的「〜から」更能凸顯理由的獨特性。', example: '忙しいからこそ、自分の時間を大切にしたい。', keywords: ['からこそ'], mastered: false },
+      { id: 'gram-n3-ex6', tag: '出口仁 N3 精選', pattern: '〜おかげで / 〜せいで', level: 'N3', conn: '普通形（な形+な／名+の） ＋ おかげで / せいで', meaning: '「おかげで」＝多虧…（正面）；「せいで」＝都是因為…（負面責怪）。', compare: '客觀中性的原因可用「〜ため／〜によって」。', example: '先生のわかりやすい解説のおかげで、合格できました。', keywords: ['おかげで', 'せいで'], mastered: false },
+      { id: 'gram-n3-ex7', tag: '出口仁 N3 精選', pattern: '〜に関して（にかんして）', level: 'N3', conn: '名詞 ＋ に関して / に関する名詞', meaning: '書面與正式用語，「關於…、有關…」。', compare: '比口語的「〜について」更正式。', example: 'このイベントに関して、何か質問はありますか。', keywords: ['に関して', 'に関する'], mastered: false },
+      { id: 'gram-n3-ex8', tag: '出口仁 N3 精選', pattern: '〜に対して（にたいして）', level: 'N3', conn: '名詞 ＋ に対して / 普通形 ＋ のに対して', meaning: '① 針對對象採取態度或行動；② 對比兩者差異（相對於…）。', compare: '後接名詞用「〜に対する」。', example: '兄が静かなのに対して、弟はとても元気だ。', keywords: ['に対して', 'に対する'], mastered: false },
+      { id: 'gram-n3-ex9', tag: '出口仁 N3 精選', pattern: '〜に違いない（にちがいない）', level: 'N3', conn: '普通形（な形／名） ＋ に違いない', meaning: '高度確信的推測，「一定…、準沒錯」。', compare: '多為說話人主觀的強烈判斷。', example: '毎日練習したのだから、きっとうまくいくに違いない。', keywords: ['に違いない'], mastered: false },
+      { id: 'gram-n3-ex10', tag: '出口仁 N3 精選', pattern: '〜てばかりいる', level: 'N3', conn: '動詞て形 ＋ ばかりいる', meaning: '表示「總是只做…」，帶有不滿或責備語氣。', compare: '名詞用法「名詞＋ばかり」（淨是…）。', example: 'テスト前なのに、スマホを見てばかりいる。', keywords: ['てばかり'], mastered: false },
+      { id: 'gram-n3-ex11', tag: '出口仁 N3 精選', pattern: '〜つつある', level: 'N3', conn: '動詞ます形(去ます) ＋ つつある', meaning: '書面語，表示某變化「正在逐漸進行中」。', compare: '常搭配変化動詞如「増える・変わる・減る」。', example: '最近はキャッシュレス決済が普及しつつある。', keywords: ['つつある'], mastered: false },
+      { id: 'gram-n3-ex12', tag: '出口仁 N3 精選', pattern: '〜ことになっている', level: 'N3', conn: '動詞辞書形／ない形 ＋ ことになっている', meaning: '表示「規則、制度或既定安排（規定要…／預定要…）」。', compare: '「〜ことにしている」則是自己主動養成的習慣。', example: 'この寮では夜11時以降、静かにすることになっている。', keywords: ['ことになっている'], mastered: false },
+      { id: 'gram-n3-ex13', tag: '出口仁 N3 精選', pattern: '〜らしい / 〜っぽい', level: 'N3', conn: '名詞・普通形 ＋ らしい / 名詞・動詞ます形 ＋ っぽい', meaning: '「らしい」＝有…的樣子、符合身分；「っぽい」＝帶有…感覺（略隨意）。', compare: '「らしい」也表示傳聞「聽說…」。', example: '今日は春っぽい暖かい天気ですね。', keywords: ['らしい', 'っぽい'], mastered: false },
+      { id: 'gram-n3-ex14', tag: '出口仁 N3 精選', pattern: '〜がちだ', level: 'N3', conn: '動詞ます形(去ます)／名詞 ＋ がちだ', meaning: '表示「容易發生某負面傾向或狀態」。', compare: '如：忘れがち（容易忘記）、休みがち（常請假）。', example: '冬は寒くて外に出ないので、運動不足になりがちです。', keywords: ['がち'], mastered: false }
     ];
+
+    const CULTURE_WEEK_TAG = '2026-12-W3';
+
+    const DEFAULT_PODCASTS = [
+      { id: 'pod-1', show: '桃李日語留聲機', ep: '滋賀縣的魅力｜好像聽得懂的五分鐘日語記事', words: '水郷（すいごう）、バームクーヘン、気軽（きがる）', note: '京都隔壁的滋賀縣其實超值得去！介紹琵琶湖水鄉與年輪蛋糕，語速適中很適合當通勤精聽教材。', date: '2026-12-20', url: 'https://podcasts.apple.com/tw/podcast/%E6%A1%83%E6%9D%8E%E6%97%A5%E8%AA%9E%E7%95%99%E8%81%B2%E6%A9%9F/id1530760727' },
+      { id: 'pod-2', show: '桃李日語留聲機', ep: '主題樂園（テーマパーク）｜今晚來點老師沒教的日式閒聊', words: '遊園地（ゆうえんち）、修学旅行、夜行バス', note: '比較日本人口中的「テーマパーク（主題一致）」與「遊園地（純遊樂設施）」差別，非常生活化。', date: '2026-12-20', url: 'http://www.tourisqhool.com/news.php?cid=11' },
+      { id: 'pod-3', show: 'EZ JAPAN 編輯的あのね', ep: 'EP314【會話】免稅新制上路！日本機場退稅日語攻略', words: '免税（めんぜい）、払い戻し、手続き（てつづき）', note: '整理日本免稅新制的實用機場對話與單字，出發去日本前很適合反覆聽。', date: '2026-12-20', url: 'https://podcasts.apple.com/tw/podcast/ez-japan-%E7%B7%A8%E8%BC%AF%E7%9A%84%E3%81%82%E3%81%AE%E3%81%AD/id1521608210' }
+    ];
+
+
 
     const WEEKLY_SONGS = [
       { id: 'ws-1', title: 'YOASOBI「アイドル」Official MV', ytId: 'ZRtdQ81jPUQ', lyric: '誰もが目を奪われていく 君は完璧で究極のアイドル', zh: '所有人的目光都被奪走，你是完美且究極的偶像' },
@@ -2027,6 +2360,96 @@ function doPost(e) {
         jp: '日本語字幕付きで、台湾と日本の歴史的なつながりや奈良・京都の文化を紹介しています。',
         zh: '由台灣史研究者製作並貼心附上完整日文字幕，邊了解台日文化淵源邊對照日文表達。'
       }
+      ,
+      {
+        id: 'cul-9',
+        type: 'article',
+        source: '日名遊實 / Native Camp（2026年12月）',
+        title: '2026年日本新語・流行語大賞 Top 10 解析',
+        url: 'https://kalan.blog/post/ryukogo-taisho-2026/',
+        ytId: 'ha2AnsWM0ZQ',
+        jp: '2026年の「新語・流行語大賞」では、冬季五輪で金メダルを獲得した「りくりゅう」が年間大賞に選ばれました。トップテンには「ＡＩ暴走」や40度以上の「酷暑日」、人気キャラクターの「ちいかわ」などが入り、今年の日本社会を象徴する言葉が並びました。',
+        zh: '2026 年日本「新語・流行語大賞」由冬季奧運雙人花式滑冰奪金的「りくりゅう（Riku & Ryu）」獲得年間大賞。前十名還包含反映科技焦慮的「AI 暴走」、氣象廳新定義 40℃ 以上的「酷暑日」、以及超人氣角色「吉伊卡哇（ちいかわ）」等，展現 2026 年日本社會與流行文化的縮影。'
+      },
+      {
+        id: 'cul-10',
+        type: 'youtube_jp',
+        source: 'YouTube｜あかね的日本語教室（日本創作者）',
+        title: 'Learned It, But Still Can\'t Use It? Confusing Japanese【N3–N2】',
+        url: 'https://www.youtube.com/watch?v=V3uUSy1GMk0',
+        ytId: 'V3uUSy1GMk0',
+        jp: '日本語学校やテキストで習ったのに、実際の会話ではうまく使い分けられない紛らわしい表現を、あかね先生が分かりやすく解説するN3〜N2向けポッドキャストです。',
+        zh: '2026 年 12 月最新上架！日本日語老師「あかね」針對 N3–N2 學習者整理的「學過卻總是搞混、用不出來的易混淆日語」Podcast，適合通勤或睡前訓練自然語感與聽力。'
+      },
+      {
+        id: 'cul-11',
+        type: 'youtube_tw',
+        source: 'YouTube｜Lovely 日韓台（台灣創作者）',
+        title: '日本過年去旅行：元旦哪裡有開？百貨超市店休、跨年夜電車全攻略',
+        url: 'https://www.youtube.com/watch?v=dH_0YzbJAsc',
+        ytId: 'dH_0YzbJAsc',
+        jp: '12月31日から1月3日までの年末年始に日本へ旅行する方向けに、百貨店やスーパーの休業日、大晦日の終夜運転電車、初詣や初日の出の回り方を詳しくまとめた実用動画です。',
+        zh: '2026 年 12 月最新實用攻略！詳細整理 12/31–1/3 日本年末年始期間，各大百貨、超市與銀行郵局的店休時間，以及跨年夜通宵電車、除夜之鐘與初詣參拜的行程規劃。'
+      },
+      {
+        id: 'cul-12',
+        type: 'article',
+        source: 'MATCHA（2026年12月）',
+        title: '2026年12月の東京イベント10選｜冬花火・クリスマス市・年越し行事',
+        url: 'https://matcha-jp.com/jp/27950',
+        jp: '12月の東京では、丸の内や六本木のイルミネーションに加え、毎週土曜日にお台場レインボー花火が開催されます。下旬には世田谷のボロ市や浅草寺の羽子板市、大晦日の除夜の鐘など、日本ならではの師走の風景が楽しめます。',
+        zh: '2026 年 12 月東京冬季活動精選：除了丸之內與六本木聖誕點燈、每週六晚間登場的台場彩虹冬花火外，還有世田谷古董市集、淺草寺羽子板市集與增上寺除夜之鐘等充滿年末「師走」氣息的傳統活動。'
+      }
+      ,
+      {
+        id: 'cul-13',
+        type: 'article',
+        source: '自由時報 / 【公式】今年の漢字（2026年12月）',
+        title: '2026年「今年の漢字」は「嵐」！京都清水寺揮毫實況',
+        url: 'https://www.youtube.com/watch?v=cSSYu2kzQVI',
+        ytId: 'cSSYu2kzQVI',
+        jp: '2026年12月14日、京都の清水寺で発表された「今年の漢字」は「嵐」でした。国民的アイドルグループの活動終了や台風・豪雨などの自然災害が反映され、約21.8万票のうち4.5万票以上を集めて初の1位に選ばれました。',
+        zh: '2026 年 12 月 14 日於京都清水寺發表的日本年度漢字為「嵐」，首度拿下第一名（總票數 218,570 票中獲得 45,473 票、占比 20.80%）。反映了國民團體「嵐」結束活動，以及豪雨、颱風等自然災害帶來的衝擊。'
+      },
+      {
+        id: 'cul-14',
+        type: 'youtube_jp',
+        source: 'YouTube｜あかね的日本語教室（日本創作者）',
+        title: 'ため口で話す / Casual talk in Japanese -最近買ったもの2026冬-',
+        url: 'https://www.youtube.com/watch?v=WS6q67VXzn0',
+        ytId: 'WS6q67VXzn0',
+        jp: 'あかね先生が友達に話すような自然な「ため口（普通体）」で、2026年冬に最近買ったお気に入りのものを紹介する聴解練習動画です。',
+        zh: '2026 年 12 月 13 日最新上架！日本日語老師「あかね」用最自然的日常平語（ため口），分享 2026 冬天最近購買的好物，很適合練習日本年輕人聊天語氣與聽力。'
+      },
+      {
+        id: 'cul-15',
+        type: 'youtube_jp',
+        source: 'YouTube｜あかね的日本語教室（日本創作者）',
+        title: '【Japanese Walking Vlog #18】Are You a Morning Person or a Night Owl?',
+        url: 'https://www.youtube.com/watch?v=2gZnx4mVQio',
+        ytId: '2gZnx4mVQio',
+        jp: '街を歩きながら「朝型か夜型か」をテーマに話す最新の日本語Vlogです。日常会話でよく使うフレーズをリアルなスピードで聞き取ることができます。',
+        zh: '2026 年 12 月 17 日最新上架！以「你是早起派還是夜貓派？」為主題的日本散步 Vlog，在真實街景與生活節奏中熟悉自然日語會話。'
+      },
+      {
+        id: 'cul-16',
+        type: 'youtube_tw',
+        source: 'YouTube｜三立新聞網（台灣頻道）',
+        title: '迎接新年！日本寺院跨年敲鐘 108 次「除夜の鐘」實況解析',
+        url: 'https://www.youtube.com/watch?v=df8tKpLDq1A',
+        ytId: 'df8tKpLDq1A',
+        jp: '日本の大晦日に寺院で108回鐘を突く「除夜の鐘」の習慣について紹介する台湾ニュースのライブ映像です。煩悩を払って新年を迎える日本文化を体験できます。',
+        zh: '介紹日本跨年夜敲響 108 下鐘聲的「除夜之鐘（除夜の鐘）」傳統，帶大家體驗日本透過鐘聲消除 108 種煩惱、迎接新年的跨年習俗。'
+      },
+      {
+        id: 'cul-17',
+        type: 'article',
+        source: 'matcha times（2026年冬至特輯）',
+        title: '冬至の過ごし方：ゆず湯、かぼちゃ、そして温かい抹茶',
+        url: 'https://matcha-times.com/ja/journal/toji-winter-solstice-yuzu-kabocha-matcha/',
+        jp: '一年でいちばん日が短い冬至に、ゆず湯に入り、かぼちゃと小豆を食べる日本の風習の由来をやさしく紹介する冬限定の文化記事です。',
+        zh: '介紹日本在一年中白晝最短的「冬至（2026 年 12 月 22 日）」泡柚子澡、吃南瓜與紅豆的傳統由來，並搭配冬季暖心抹茶的品飲提案。'
+      }
     ];
 
     // ==================== STATE MANAGEMENT ====================
@@ -2069,7 +2492,9 @@ function doPost(e) {
       quizCurrent: null,
       grammarLevelFilter: 'ALL',
       cultureTypeFilter: 'ALL',
-      selectedToken: null
+      selectedToken: null,
+      savedMediaIds: [],
+      podcasts: []
     };
 
     function mergeDefaults(existing, defaults) {
@@ -2104,7 +2529,14 @@ function doPost(e) {
           state.articles = mergeDefaults(Array.isArray(parsed.articles) ? parsed.articles : [], DEFAULT_ARTICLES);
           state.vocab = mergeDefaults(Array.isArray(parsed.vocab) ? parsed.vocab : [], DEFAULT_VOCAB);
           state.grammar = mergeDefaults(Array.isArray(parsed.grammar) ? parsed.grammar : [], DEFAULT_GRAMMAR);
-          state.culture = mergeDefaults(Array.isArray(parsed.culture) ? parsed.culture : [], DEFAULT_CULTURE);
+          const userCustomCulture = (Array.isArray(parsed.culture) ? parsed.culture : []).filter(c => String(c.id || '').startsWith('cul-custom-'));
+          if (parsed.cultureWeekTag !== CULTURE_WEEK_TAG) {
+            state.culture = [...userCustomCulture, ...structuredClone(DEFAULT_CULTURE)];
+          } else {
+            state.culture = mergeDefaults(Array.isArray(parsed.culture) ? parsed.culture : [], DEFAULT_CULTURE);
+          }
+          state.savedMediaIds = Array.isArray(parsed.savedMediaIds) ? parsed.savedMediaIds : [];
+          state.podcasts = mergeDefaults(Array.isArray(parsed.podcasts) ? parsed.podcasts : [], DEFAULT_PODCASTS);
           state.media = mergeDefaults(Array.isArray(parsed.media) ? parsed.media : [], DEFAULT_MEDIA);
           state.activeArticleId = parsed.activeArticleId || state.articles[0]?.id || null;
           state.showFurigana = parsed.showFurigana !== undefined ? parsed.showFurigana : true;
@@ -2122,6 +2554,8 @@ function doPost(e) {
       state.grammar = structuredClone(DEFAULT_GRAMMAR);
       state.culture = structuredClone(DEFAULT_CULTURE);
       state.media = structuredClone(DEFAULT_MEDIA);
+      state.podcasts = structuredClone(DEFAULT_PODCASTS);
+      state.savedMediaIds = [];
       state.activeArticleId = state.articles[0].id;
     }
 
@@ -2132,7 +2566,10 @@ function doPost(e) {
           vocab: state.vocab,
           grammar: state.grammar,
           culture: state.culture,
+          cultureWeekTag: CULTURE_WEEK_TAG,
           media: state.media,
+          savedMediaIds: state.savedMediaIds,
+          podcasts: state.podcasts,
           activeArticleId: state.activeArticleId,
           showFurigana: state.showFurigana,
           showGrammarHL: state.showGrammarHL,
@@ -2353,7 +2790,8 @@ function doPost(e) {
         }`;
       });
       const grid = document.getElementById('home-media-grid');
-      const items = state.media.filter(m => state.mediaFilter === 'ALL' || m.type === state.mediaFilter);
+      const savedSet = new Set(state.savedMediaIds || []);
+      const items = state.media.filter(m => state.mediaFilter === 'ALL' || (state.mediaFilter === 'SAVED' ? savedSet.has(m.id) : m.type === state.mediaFilter));
       grid.innerHTML = '';
       if (!items.length) {
         grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400">此分類尚無歌劇筆記</div>';
@@ -2372,6 +2810,7 @@ function doPost(e) {
                 ${isSong ? '日文歌' : '日劇・動畫'}
               </span>
               <div class="flex items-center gap-1">
+                <button type="button" data-msave="${m.id}" class="px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors ${savedSet.has(m.id) ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-white text-slate-500 border-[#E7E2D8] hover:bg-amber-50'}" title="收藏">${savedSet.has(m.id) ? '★ 已收藏' : '☆ 收藏'}</button>
                 <button type="button" data-mspeak="${escapeHtml(m.jp)}" class="p-1 rounded text-slate-500 hover:bg-white" title="朗讀"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button>
                 <button type="button" data-mdel="${m.id}" class="p-1 rounded text-slate-400 hover:text-red-600" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
@@ -2383,6 +2822,14 @@ function doPost(e) {
             ${ytId ? `<div class="mt-2">${buildYtPreviewHtml(ytId, m.work)}</div>` : ''}
           </div>
         `;
+        card.querySelector('[data-msave]').addEventListener('click', () => {
+          const s = new Set(state.savedMediaIds || []);
+          if (s.has(m.id)) { s.delete(m.id); showToast('已取消收藏'); }
+          else { s.add(m.id); showToast('已儲存至「我的收藏」！'); }
+          state.savedMediaIds = Array.from(s);
+          saveState();
+          renderHomeMedia();
+        });
         card.querySelector('[data-mspeak]').addEventListener('click', () => speakJapanese(m.jp));
         card.querySelector('[data-mdel]').addEventListener('click', () => {
           state.media = state.media.filter(x => x.id !== m.id);
@@ -2679,6 +3126,8 @@ function doPost(e) {
 
       document.getElementById('vocab-view-srs').classList.toggle('hidden', state.vocabMode !== 'srs');
       document.getElementById('vocab-view-quiz').classList.toggle('hidden', state.vocabMode !== 'quiz');
+      const v5El = document.getElementById('vocab-view-timed5');
+      if (v5El) v5El.classList.toggle('hidden', state.vocabMode !== 'timed5');
       document.getElementById('vocab-view-list').classList.toggle('hidden', state.vocabMode !== 'list');
 
       if (state.vocabMode === 'srs') renderSRSCard();
@@ -3831,9 +4280,9 @@ function doPost(e) {
       document.getElementById('btn-load-openjlpt').addEventListener('click', async () => {
         const btn = document.getElementById('btn-load-openjlpt');
         btn.disabled = true;
-        btn.querySelector('span').textContent = '載入中 (N5–N2)...';
+        btn.querySelector('span').textContent = '載入中 (N5–N1)...';
         try {
-          const levels = ['n5', 'n4', 'n3', 'n2'];
+          const levels = ['n5', 'n4', 'n3', 'n2', 'n1'];
           const results = await Promise.all(
             levels.map(lv => fetch(`https://cdn.jsdelivr.net/gh/evanclan/OpenJLPT@main/data/json/vocab/${lv}.json`).then(r => {
               if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -3860,7 +4309,7 @@ function doPost(e) {
                 level: entry.level || lvLabel,
                 category: mapPosToCategory(entry.pos),
                 meaning: Array.isArray(entry.meanings) ? entry.meanings.join('; ') : (entry.meanings || ''),
-                explanation: `收錄自 OpenJLPT (${lvLabel}) 詞彙庫`,
+                explanation: `收錄自 OpenJLPT 官方日檢 (${lvLabel}) 常用詞彙庫`,
                 examples: exs,
                 interval: 0,
                 nextReview: todayStr(),
@@ -3875,7 +4324,7 @@ function doPost(e) {
           btn.querySelector('span').textContent = `已載入 (${state.vocab.length} 字)`;
         } catch (err) {
           showToast('載入雲端字庫失敗，請檢查網路連線');
-          btn.querySelector('span').textContent = '載入 4,000+ 字庫';
+          btn.querySelector('span').textContent = '載入 6,000+ 官方字庫';
         } finally {
           btn.disabled = false;
         }
@@ -3892,7 +4341,7 @@ function doPost(e) {
       document.getElementById('form-add-culture').addEventListener('submit', (e) => {
         e.preventDefault();
         state.culture.unshift({
-          id: 'cul-' + Date.now(),
+          id: 'cul-custom-' + Date.now(),
           type: document.getElementById('new-cul-type').value,
           source: document.getElementById('new-cul-source').value.trim(),
           title: document.getElementById('new-cul-title').value.trim(),
@@ -4338,6 +4787,239 @@ function doPost(e) {
         });
       });
     });
+  
+    // ==================== 每日 5 分鐘單字測驗 ====================
+    let v5TimerId = null;
+    let v5Seconds = 300;
+    let v5Answered = 0;
+    let v5Correct = 0;
+    let v5Missed = [];
+    let v5Current = null;
+
+    function formatMMSS(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateV5Stats() {
+      const t = document.getElementById('v5-timer');
+      if (t) t.textContent = formatMMSS(v5Seconds);
+      const a = document.getElementById('v5-answered');
+      if (a) a.textContent = v5Answered;
+      const c = document.getElementById('v5-correct');
+      if (c) c.textContent = v5Correct;
+      const r = document.getElementById('v5-rate');
+      if (r) r.textContent = v5Answered ? Math.round((v5Correct / v5Answered) * 100) + '%' : '0%';
+    }
+
+    function renderV5Question() {
+      const body = document.getElementById('v5-body');
+      if (!body || !state.vocab.length) return;
+      const due = getDueVocab();
+      const pool = due.length >= 4 ? due : state.vocab;
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      const distractors = state.vocab.filter(v => v.word !== target.word).sort(() => Math.random() - 0.5).slice(0, 3);
+      const opts = [target, ...distractors].sort(() => Math.random() - 0.5);
+      v5Current = target;
+      body.innerHTML = `
+        <div class="bg-[#FAF8F5] rounded-xl border border-[#E7E2D8] p-4 text-center space-y-1">
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">${escapeHtml(target.level || 'N3')}</span>
+          <div class="text-2xl font-bold text-slate-900 jp-text pt-1">${escapeHtml(target.word)}</div>
+          <div class="text-sm text-[#0F766E] jp-text">${escapeHtml(target.reading || '')}</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${opts.map((o, idx) => `<button type="button" data-v5-opt="${idx}" class="p-3 rounded-xl border border-[#E7E2D8] bg-white hover:bg-slate-50 text-sm text-left font-medium text-slate-800 transition-colors">${escapeHtml(o.meaning)}</button>`).join('')}
+        </div>
+      `;
+      body.querySelectorAll('[data-v5-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (v5Seconds <= 0) return;
+          const chosen = opts[Number(btn.dataset.v5Opt)];
+          v5Answered += 1;
+          if (chosen.word === target.word) {
+            v5Correct += 1;
+            showToast('答對了！', 'success');
+          } else {
+            v5Missed.push(target);
+            showToast(`正確答案：${target.meaning}`);
+          }
+          updateV5Stats();
+          renderV5Missed();
+          renderV5Question();
+        });
+      });
+    }
+
+    function renderV5Missed() {
+      const wrap = document.getElementById('v5-missed-wrap');
+      const list = document.getElementById('v5-missed-list');
+      if (!wrap || !list) return;
+      if (!v5Missed.length) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      list.innerHTML = v5Missed.slice(-8).map(v => `<div class="p-2 rounded-lg bg-rose-50 border border-rose-200"><strong class="jp-text text-rose-900">${escapeHtml(v.word)}</strong>（${escapeHtml(v.reading || '')}）<div class="text-slate-600">${escapeHtml(v.meaning)}</div></div>`).join('');
+    }
+
+    function startV5Quiz() {
+      if (v5TimerId) return;
+      if (v5Seconds <= 0) { v5Seconds = 300; v5Answered = 0; v5Correct = 0; v5Missed = []; }
+      updateV5Stats();
+      renderV5Question();
+      v5TimerId = setInterval(() => {
+        v5Seconds -= 1;
+        updateV5Stats();
+        if (v5Seconds <= 0) {
+          clearInterval(v5TimerId);
+          v5TimerId = null;
+          const body = document.getElementById('v5-body');
+          if (body) body.innerHTML = `<div class="text-center py-6 space-y-2"><div class="text-xl font-bold text-[#0F766E]">5 分鐘挑戰完成！</div><p class="text-sm text-slate-600">總共作答 ${v5Answered} 題，答對 ${v5Correct} 題（正確率 ${v5Answered ? Math.round((v5Correct / v5Answered) * 100) : 0}%）。</p></div>`;
+        }
+      }, 1000);
+    }
+
+    function resetV5Quiz() {
+      if (v5TimerId) { clearInterval(v5TimerId); v5TimerId = null; }
+      v5Seconds = 300; v5Answered = 0; v5Correct = 0; v5Missed = [];
+      updateV5Stats();
+      renderV5Missed();
+      const body = document.getElementById('v5-body');
+      if (body) body.innerHTML = '<div class="text-center py-8 text-sm text-slate-500">點擊右上角「開始計時」即可啟動今日 5 分鐘單字測驗</div>';
+    }
+
+    // ==================== 每日 3 分鐘文法測驗 ====================
+    let g3TimerId = null;
+    let g3Seconds = 180;
+    let g3Answered = 0;
+    let g3Correct = 0;
+
+    function renderG3Question() {
+      const body = document.getElementById('g3-body');
+      const pool = state.grammar.filter(g => ['N5', 'N4', 'N3'].includes(g.level));
+      const list = pool.length >= 4 ? pool : state.grammar;
+      if (!body || list.length < 4) return;
+      const target = list[Math.floor(Math.random() * list.length)];
+      const distractors = list.filter(g => g.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      const opts = [target, ...distractors].sort(() => Math.random() - 0.5);
+      body.innerHTML = `
+        <div class="text-left space-y-3">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold">${escapeHtml(target.level)}</span>
+            <span>已答 ${g3Answered}｜答對 ${g3Correct}</span>
+          </div>
+          <div class="text-base font-bold text-slate-900">下列哪個文法表示：「${escapeHtml(target.meaning)}」？</div>
+          <div class="text-xs text-slate-500">接續提示：${escapeHtml(target.conn)}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${opts.map((o, idx) => `<button type="button" data-g3-opt="${idx}" class="p-2.5 rounded-xl border border-[#E7E2D8] bg-white hover:bg-teal-50 text-sm font-bold jp-text text-left text-slate-800">${escapeHtml(o.pattern)}</button>`).join('')}
+          </div>
+          <div id="g3-feedback" class="hidden text-xs p-2.5 rounded-lg bg-white border border-[#E7E2D8]"></div>
+        </div>
+      `;
+      body.querySelectorAll('[data-g3-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (g3Seconds <= 0) return;
+          const chosen = opts[Number(btn.dataset.g3Opt)];
+          g3Answered += 1;
+          const fb = document.getElementById('g3-feedback');
+          if (chosen.id === target.id) {
+            g3Correct += 1;
+            fb.className = 'text-xs p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900';
+            fb.innerHTML = `<strong>答對！</strong> ${escapeHtml(target.pattern)} — 例句：<span class="jp-text">${escapeHtml(target.example)}</span>`;
+          } else {
+            fb.className = 'text-xs p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900';
+            fb.innerHTML = `<strong>正確答案是「${escapeHtml(target.pattern)}」</strong> — 例句：<span class="jp-text">${escapeHtml(target.example)}</span>`;
+          }
+          fb.classList.remove('hidden');
+          setTimeout(() => { if (g3Seconds > 0) renderG3Question(); }, 950);
+        });
+      });
+    }
+
+    function startG3Quiz() {
+      if (g3TimerId) return;
+      if (g3Seconds <= 0) { g3Seconds = 180; g3Answered = 0; g3Correct = 0; }
+      renderG3Question();
+      g3TimerId = setInterval(() => {
+        g3Seconds -= 1;
+        const t = document.getElementById('g3-timer');
+        if (t) t.textContent = formatMMSS(g3Seconds);
+        if (g3Seconds <= 0) {
+          clearInterval(g3TimerId);
+          g3TimerId = null;
+          const body = document.getElementById('g3-body');
+          if (body) body.innerHTML = `<div class="py-4 space-y-1"><div class="text-base font-bold text-[#0F766E]">3 分鐘文法測驗結束！</div><p class="text-xs text-slate-600">總共作答 ${g3Answered} 題，答對 ${g3Correct} 題（正確率 ${g3Answered ? Math.round((g3Correct / g3Answered) * 100) : 0}%）。</p></div>`;
+        }
+      }, 1000);
+    }
+
+    function resetG3Quiz() {
+      if (g3TimerId) { clearInterval(g3TimerId); g3TimerId = null; }
+      g3Seconds = 180; g3Answered = 0; g3Correct = 0;
+      const t = document.getElementById('g3-timer');
+      if (t) t.textContent = '03:00';
+      const body = document.getElementById('g3-body');
+      if (body) body.innerHTML = `點擊「開始 3 分鐘測驗」立即開始 N5–N3 文法快測（目前收錄 <strong>${state.grammar.length}</strong> 條文法）`;
+    }
+
+    // ==================== Podcast 筆記區 ====================
+    function renderPodcastNotes() {
+      const grid = document.getElementById('podcast-notes-grid');
+      if (!grid) return;
+      const items = state.podcasts || [];
+      if (!items.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-6 text-xs text-slate-400">尚未新增 Podcast 筆記</div>';
+        return;
+      }
+      grid.innerHTML = items.map(p => `
+        <div class="bg-[#FAF8F5] rounded-xl border border-[#E7E2D8] p-4 flex flex-col justify-between gap-2">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${p.show.includes('桃李') ? 'bg-purple-100 text-purple-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(p.show)}</span>
+              <button type="button" data-pod-del="${escapeHtml(p.id)}" class="p-1 text-slate-400 hover:text-red-600" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900">${escapeHtml(p.ep)}</h4>
+            ${p.words ? `<p class="text-xs text-[#0F766E] font-medium jp-text">關鍵字：${escapeHtml(p.words)}</p>` : ''}
+            <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(p.note)}</p>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-[#E7E2D8] text-[11px] text-slate-400">
+            <span>${escapeHtml(p.date || '')}</span>
+            ${p.url ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="text-[#0F766E] font-semibold hover:underline">前往收聽 ↗</a>` : ''}
+          </div>
+        </div>
+      `).join('');
+      grid.querySelectorAll('[data-pod-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.podcasts = state.podcasts.filter(x => x.id !== btn.dataset.podDel);
+          saveState();
+          renderPodcastNotes();
+          showToast('已刪除 Podcast 筆記');
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('btn-v5-start')?.addEventListener('click', startV5Quiz);
+    document.getElementById('btn-v5-reset')?.addEventListener('click', resetV5Quiz);
+    document.getElementById('btn-g3-start')?.addEventListener('click', startG3Quiz);
+    document.getElementById('btn-g3-reset')?.addEventListener('click', resetG3Quiz);
+    document.getElementById('form-add-podcast')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.podcasts.unshift({
+        id: 'pod-' + Date.now(),
+        show: document.getElementById('pod-show').value,
+        ep: document.getElementById('pod-ep').value.trim(),
+        words: document.getElementById('pod-words').value.trim(),
+        note: document.getElementById('pod-note').value.trim(),
+        date: todayStr()
+      });
+      saveState();
+      e.target.reset();
+      renderPodcastNotes();
+      showToast('已新增 Podcast 筆記！');
+    });
+    const g3CountEl = document.getElementById('g3-total-count');
+    if (g3CountEl) g3CountEl.textContent = state.grammar.length;
+    renderPodcastNotes();
+
   </script>
 </body>
 </html>
